@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster'
@@ -28,6 +28,8 @@ import {
 } from '../utils/mapPlaces'
 import { resolveMapTileConfig } from '../utils/mapTiles'
 import { ensureMaplibreWorker } from '../utils/maplibreWorker'
+import { mapPickAction, readMapSession, writeMapSession } from '../utils/mapSession'
+import { buildResultsSearchParams } from '../utils/filterRestaurants'
 
 function assetUrl(value) {
   if (typeof value === 'string' && value) return value
@@ -46,7 +48,6 @@ const placeIcon = L.icon({
   shadowSize: [41, 41],
 })
 
-// Vite bundluje ikony; default Leaflet cesty by v production selhaly.
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: placeIcon.options.iconRetinaUrl,
   iconUrl: placeIcon.options.iconUrl,
@@ -104,13 +105,34 @@ async function addBasemap(map, tiles) {
   if (tiles.mode === 'vector-style') {
     ensureMaplibreWorker()
     const { maplibreGL } = await import('@maplibre/maplibre-gl-leaflet')
-    // Styl MapLibre má vlastní atribuci, ale do Leaflet ovládacího prvku ji nepředá.
-    // Jedna věta patří sem; vlastní prvek MapLibre schová CSS, ať se text neopakuje.
     const layer = maplibreGL({
       style: tiles.styleUrl,
       interactive: false,
       attributionControl: false,
     })
+    // maplibre-gl-leaflet plánuje rAF v _transitionEnd; po unmountu _map == null → getZoom crash.
+    layer._transitionEnd = function guardedTransitionEnd() {
+      L.Util.requestAnimFrame(function () {
+        if (!this._map || !this._glMap) return
+        try {
+          const zoom = this._map.getZoom()
+          const center = this._map.getCenter()
+          const offset = this._map.latLngToContainerPoint(this._map.getBounds().getNorthWest())
+          this._resizeContainer()
+          L.DomUtil.setTransform(this._glMap._actualCanvas, offset, 1)
+          this._glMap.once(
+            'moveend',
+            L.Util.bind(function () {
+              if (!this._map) return
+              this._zoomEnd()
+            }, this),
+          )
+          this._glMap.jumpTo({ center, zoom: zoom - 1 })
+        } catch {
+          /* mapa už není připojená */
+        }
+      }, this)
+    }
     layer.addTo(map)
     if (tiles.attribution) map.attributionControl?.addAttribution(tiles.attribution)
     const hidePoi = () => {
@@ -145,59 +167,59 @@ async function addBasemap(map, tiles) {
   }).addTo(map)
 }
 
-function orderedPlaces(places) {
-  const ranked = places.map((place, index) => ({ place, index }))
-  const hasDistance = ranked.some((item) => typeof item.place.distanceKm === 'number')
-  if (!hasDistance) return places
-  ranked.sort((a, b) => {
-    const left = typeof a.place.distanceKm === 'number' ? a.place.distanceKm : Number.POSITIVE_INFINITY
-    const right = typeof b.place.distanceKm === 'number' ? b.place.distanceKm : Number.POSITIVE_INFINITY
-    if (left !== right) return left - right
-    return a.index - b.index
-  })
-  return ranked.map((item) => item.place)
-}
-
 function originKey(origin) {
   if (!hasFiniteLatLon(origin?.lat, origin?.lon)) return ''
   return `${origin.type || 'x'}:${origin.lat.toFixed(5)},${origin.lon.toFixed(5)}`
 }
 
-function PlaceCard({ place, onClose, compact = false }) {
+function sheetMetaBits(place) {
+  if (!place) return []
+  const bits = []
+  if (place.sponsored) bits.push(SPONSORED_LABEL)
+  if (place.cuisineLabel) bits.push(place.cuisineLabel)
+  if (place.distanceLabel) bits.push(place.distanceLabel)
+  if (place.priceLabel) bits.push(place.priceLabel)
+  else if (place.priceStatus) bits.push(place.priceStatus)
+  if (place.hoursLabel) bits.push(place.hoursLabel)
+  if (place.ratingLabel) bits.push(place.ratingLabel)
+  return bits
+}
+
+function ImmersivePlaceSheet({ place, onOpen, onClose }) {
   if (!place) return null
+  const bits = sheetMetaBits(place)
   return (
-    <article className={`map-place-card${compact ? ' map-place-card--sheet' : ''}`} aria-live="polite">
-      {compact ? (
+    <div className="map-place-sheet-host" data-testid="map-place-sheet">
+      <article className="map-place-card map-place-card--sheet" aria-live="polite">
         <button type="button" className="map-place-sheet-dismiss" onClick={onClose} aria-label="Zavřít kartu">
           <span aria-hidden="true" />
         </button>
-      ) : null}
-      {!compact && place.photoUrl ? (
-        <img className="map-place-photo" src={place.photoUrl} alt={place.photoAlt || ''} loading="lazy" decoding="async" />
-      ) : null}
-      <div className="map-place-copy">
-        {place.sponsored ? <p className="map-place-sponsored">{SPONSORED_LABEL}</p> : null}
-        <h2 className="map-place-title">{place.name}</h2>
-        {place.cuisineLabel ? <p className="map-place-meta">{place.cuisineLabel}</p> : null}
-        {!compact && place.address ? <p className="map-place-meta">{place.address}</p> : null}
-        {place.priceLabel ? (
-          <p className="map-place-meta">
-            {place.priceLabel}
-            {place.priceStatus ? ` · ${place.priceStatus}` : ''}
-          </p>
-        ) : null}
-        {!compact && place.ratingLabel ? <p className="map-place-meta">{place.ratingLabel}</p> : null}
-        {place.distanceLabel ? <p className="map-place-meta">{place.distanceLabel}</p> : null}
-        <div className="map-place-actions">
-          <Link className="btn btn-primary" to={place.detailPath}>
-            Zobrazit detail
-          </Link>
-          <a className="btn btn-secondary" href={place.navigateUrl} target="_blank" rel="noreferrer">
-            Navigovat
-          </a>
-        </div>
-      </div>
-    </article>
+        <button
+          type="button"
+          className="map-place-sheet-open"
+          data-testid="map-place-card"
+          data-place-id={place.id}
+          onClick={() => onOpen(place.id)}
+          aria-label={`${place.name} — otevřít ve Hledat`}
+        >
+          {place.photoUrl ? (
+            <img className="map-place-photo" src={place.photoUrl} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <span className="map-place-photo map-place-photo--empty" aria-hidden="true" />
+          )}
+          <span className="map-place-copy">
+            <span className="map-place-title">{place.name}</span>
+            {bits.length > 0 ? (
+              <span className="map-place-meta map-place-meta--row">
+                {bits.map((bit, index) => (
+                  <span key={`${bit}-${index}`}>{bit}</span>
+                ))}
+              </span>
+            ) : null}
+          </span>
+        </button>
+      </article>
+    </div>
   )
 }
 
@@ -214,11 +236,14 @@ export default function RestaurantMap({
   onReady,
   onAreaSearch,
   areaFilterActive = false,
+  searchFilters = null,
 }) {
+  const navigate = useNavigate()
   const mapId = useId().replace(/:/g, '')
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const clusterRef = useRef(null)
+  const basemapRef = useRef(null)
   const markersRef = useRef(new Map())
   const userLayerRef = useRef(null)
   const fittedFingerprintRef = useRef('')
@@ -229,33 +254,63 @@ export default function RestaurantMap({
   const programmaticMoveRef = useRef(false)
   const centeredOriginKeyRef = useRef('')
   const readyNotifiedRef = useRef(false)
+  const suppressMapClickRef = useRef(false)
   const onSelectRef = useRef(onSelect)
   const onReadyRef = useRef(onReady)
   const pickRef = useRef(() => {})
+  const pickedIdRef = useRef('')
+  const searchFiltersRef = useRef(searchFilters)
   const [ready, setReady] = useState(false)
   const [basemapError, setBasemapError] = useState('')
-  const [expanded, setExpanded] = useState(false)
   const [pickedId, setPickedId] = useState(selectedId || '')
   const [trackedSelected, setTrackedSelected] = useState(selectedId || '')
   const [panToken, setPanToken] = useState(0)
   const [showAreaSearch, setShowAreaSearch] = useState(false)
+
   if (selectedId !== trackedSelected) {
     setTrackedSelected(selectedId || '')
     setPickedId(selectedId || '')
   }
+
   const places = useMemo(() => placesForMap(restaurants), [restaurants])
   const fingerprint = useMemo(() => placesFingerprint(places), [places])
-  const ordered = useMemo(() => orderedPlaces(places), [places])
   const visibleId = places.some((place) => place.id === pickedId) ? pickedId : ''
   const picked = places.find((place) => place.id === visibleId) || null
-  const sheetPlaces = useMemo(() => {
-    const head = ordered.slice(0, 30)
-    if (picked && !head.some((place) => place.id === picked.id)) return [picked, ...head]
-    return head
-  }, [ordered, picked])
   const hasOrigin = hasFiniteLatLon(userOrigin?.lat, userOrigin?.lon)
 
-  const pickPlace = (id) => pickRef.current(id)
+  useEffect(() => {
+    pickedIdRef.current = visibleId
+  }, [visibleId])
+
+  useEffect(() => {
+    searchFiltersRef.current = searchFilters
+  }, [searchFilters])
+
+  const persistSession = (overrides = {}) => {
+    const map = mapRef.current
+    if (!map) return
+    const center = map.getCenter()
+    writeMapSession({
+      lat: center.lat,
+      lon: center.lng,
+      zoom: map.getZoom(),
+      selectedId: pickedIdRef.current || '',
+      ...overrides,
+    })
+  }
+
+  const openInSearch = (placeId) => {
+    const id = String(placeId || '').trim()
+    if (!id) return
+    persistSession({ selectedId: id })
+    const base = searchFiltersRef.current && typeof searchFiltersRef.current === 'object' ? { ...searchFiltersRef.current } : {}
+    const params = buildResultsSearchParams({
+      ...base,
+      view: 'list',
+      focusId: id,
+    })
+    navigate(`/results?${params.toString()}`)
+  }
 
   const runProgrammatic = (fn) => {
     const map = mapRef.current
@@ -277,7 +332,6 @@ export default function RestaurantMap({
         m.setView([lat, lon], zoom, { animate: true, duration: 0.55 })
       })
     }
-    // Dvojité rAF — po mountu / scrollu k mapě už známe skutečnou šířku canvasu.
     requestAnimationFrame(() => requestAnimationFrame(apply))
   }
 
@@ -301,9 +355,19 @@ export default function RestaurantMap({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined
     let cancelled = false
+    const boot = readMapSession()
+    const startLat = boot && Number.isFinite(boot.lat) ? boot.lat : BRNO_MAP_CENTER.lat
+    const startLon = boot && Number.isFinite(boot.lon) ? boot.lon : BRNO_MAP_CENTER.lon
+    const startZoom = boot && Number.isFinite(boot.zoom) ? boot.zoom : BRNO_MAP_DEFAULT_ZOOM
+
+    if (boot && Number.isFinite(boot.lat) && Number.isFinite(boot.lon) && Number.isFinite(boot.zoom)) {
+      userAdjustedRef.current = true
+      centeredOriginKeyRef.current = 'session'
+    }
+
     const map = L.map(containerRef.current, {
-      center: [BRNO_MAP_CENTER.lat, BRNO_MAP_CENTER.lon],
-      zoom: BRNO_MAP_DEFAULT_ZOOM,
+      center: [startLat, startLon],
+      zoom: startZoom,
       minZoom: 10,
       zoomControl: false,
       maxZoom: 19,
@@ -313,15 +377,37 @@ export default function RestaurantMap({
       attributionControl: true,
     })
     mapRef.current = map
-    L.control.zoom({ position: 'bottomright' }).addTo(map)
 
     const markUserAdjust = () => {
       if (programmaticMoveRef.current) return
       userAdjustedRef.current = true
       setShowAreaSearch(true)
+      const center = map.getCenter()
+      writeMapSession({
+        lat: center.lat,
+        lon: center.lng,
+        zoom: map.getZoom(),
+        selectedId: pickedIdRef.current || '',
+      })
     }
     map.on('dragend', markUserAdjust)
     map.on('zoomend', markUserAdjust)
+    map.on('moveend', () => {
+      if (programmaticMoveRef.current) return
+      const center = map.getCenter()
+      writeMapSession({
+        lat: center.lat,
+        lon: center.lng,
+        zoom: map.getZoom(),
+        selectedId: pickedIdRef.current || '',
+      })
+    })
+    map.on('click', () => {
+      if (suppressMapClickRef.current) return
+      setPickedId('')
+      onSelectRef.current?.('')
+      writeMapSession({ selectedId: '' })
+    })
 
     const cluster = L.markerClusterGroup({
       showCoverageOnHover: false,
@@ -332,10 +418,23 @@ export default function RestaurantMap({
     map.addLayer(cluster)
     clusterRef.current = cluster
 
+    if (boot?.selectedId) {
+      setPickedId(boot.selectedId)
+      onSelectRef.current?.(boot.selectedId)
+    }
+
     const tiles = resolveMapTileConfig()
     addBasemap(map, tiles)
-      .then(() => {
-        if (cancelled) return
+      .then((layer) => {
+        if (cancelled) {
+          try {
+            map.removeLayer(layer)
+          } catch {
+            /* ignore */
+          }
+          return
+        }
+        basemapRef.current = layer
         setBasemapError('')
         setReady(true)
         requestAnimationFrame(() => map.invalidateSize())
@@ -350,6 +449,7 @@ export default function RestaurantMap({
 
     const onResize = () => map.invalidateSize()
     window.addEventListener('resize', onResize)
+    window.visualViewport?.addEventListener('resize', onResize)
     const ro =
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(() => {
@@ -360,11 +460,35 @@ export default function RestaurantMap({
 
     return () => {
       cancelled = true
+      if (mapRef.current) {
+        const center = mapRef.current.getCenter()
+        writeMapSession({
+          lat: center.lat,
+          lon: center.lng,
+          zoom: mapRef.current.getZoom(),
+          selectedId: pickedIdRef.current || '',
+        })
+      }
       window.removeEventListener('resize', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
       ro?.disconnect()
       map.off('dragend', markUserAdjust)
       map.off('zoomend', markUserAdjust)
-      map.remove()
+      map.off('moveend')
+      map.off('click')
+      try {
+        if (basemapRef.current) {
+          map.removeLayer(basemapRef.current)
+          basemapRef.current = null
+        }
+      } catch {
+        /* MapLibre GL layer už může být rozbitá */
+      }
+      try {
+        map.remove()
+      } catch {
+        /* ignore */
+      }
       mapRef.current = null
       clusterRef.current = null
       markersRef.current = new Map()
@@ -382,11 +506,40 @@ export default function RestaurantMap({
   useEffect(() => {
     onSelectRef.current = onSelect
     pickRef.current = (id) => {
-      setPickedId(id)
+      const next = String(id || '')
+      const action = mapPickAction(pickedIdRef.current, next)
+      if (action === 'open-search') {
+        openInSearch(next)
+        return
+      }
+      if (action === 'clear') {
+        setPickedId('')
+        onSelectRef.current?.('')
+        writeMapSession({ selectedId: '' })
+        return
+      }
+      suppressMapClickRef.current = true
+      window.setTimeout(() => {
+        suppressMapClickRef.current = false
+      }, 80)
+      setPickedId(next)
       setPanToken((token) => token + 1)
-      onSelectRef.current?.(id)
+      onSelectRef.current?.(next)
+      writeMapSession({ selectedId: next })
     }
-  }, [onSelect])
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    window.__foodgouMap = {
+      pick: (id) => pickRef.current(String(id || '')),
+      selectedId: () => pickedIdRef.current,
+      placeIds: () => places.map((place) => place.id),
+    }
+    return () => {
+      if (window.__foodgouMap) delete window.__foodgouMap
+    }
+  }, [places])
 
   useEffect(() => {
     if (!ready || readyNotifiedRef.current) return
@@ -411,7 +564,8 @@ export default function RestaurantMap({
           zIndexOffset: selected ? 800 : place.sponsored ? 200 : 0,
           icon: markerIconFor(place, selected),
         })
-        marker.on('click', () => {
+        marker.on('click', (event) => {
+          L.DomEvent.stopPropagation(event)
           pickRef.current(place.id)
         })
         cluster.addLayer(marker)
@@ -421,7 +575,6 @@ export default function RestaurantMap({
       selectedMarkerRef.current = visibleId
     }
 
-    // Viewport řídí poloha / Brno / tlačítko Všechny body — ne automatický fit při každém filtru.
     fittedFingerprintRef.current = fingerprint
     requestAnimationFrame(() => map.invalidateSize())
   }, [places, fingerprint, ready, visibleId])
@@ -453,28 +606,22 @@ export default function RestaurantMap({
     if (!map || !ready) return undefined
     const frame = requestAnimationFrame(() => map.invalidateSize())
     return () => cancelAnimationFrame(frame)
-  }, [expanded, ready])
-
-  useEffect(() => {
-    if (!expanded) return undefined
-    const onKey = (event) => {
-      if (event.key === 'Escape') setExpanded(false)
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [expanded])
+  }, [ready, visibleId])
 
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return undefined
 
     const syncLabels = () => {
-      const show = map.getZoom() >= MAP_LABEL_MIN_ZOOM
+      if (!mapRef.current || mapRef.current !== map) return
+      let zoom
+      try {
+        zoom = map.getZoom()
+      } catch {
+        return
+      }
+      if (!Number.isFinite(zoom)) return
+      const show = zoom >= MAP_LABEL_MIN_ZOOM
       const points = []
       for (const place of places) {
         const marker = markersRef.current.get(place.id)
@@ -522,7 +669,6 @@ export default function RestaurantMap({
     })
   }, [panToken, visibleId, ready])
 
-  // Explicitní „Moje poloha“ (focusToken) vždy vycentruje — i po ručním posunu.
   useEffect(() => {
     if (!ready || !focusToken || flownFocusRef.current === focusToken) return
     if (!hasFiniteLatLon(userOrigin?.lat, userOrigin?.lon) || !mapRef.current) return
@@ -532,7 +678,6 @@ export default function RestaurantMap({
     flyToArea(userOrigin.lat, userOrigin.lon)
   }, [focusToken, ready, userOrigin])
 
-  // První / nová známá poloha (GPS nebo ruční) — bez opakování po ručním pohybu.
   useEffect(() => {
     if (!ready || !hasOrigin || userAdjustedRef.current) return
     const key = originKey(userOrigin)
@@ -541,7 +686,6 @@ export default function RestaurantMap({
     flyToArea(userOrigin.lat, userOrigin.lon)
   }, [ready, userOrigin, hasOrigin])
 
-  // Bez polohy: výchozí oblast Brna (~2 km), jen jednou.
   useEffect(() => {
     if (!ready || hasOrigin || centeredOriginKeyRef.current || userAdjustedRef.current) return
     centeredOriginKeyRef.current = 'brno'
@@ -558,7 +702,6 @@ export default function RestaurantMap({
     }
 
     if (!hasFiniteLatLon(userOrigin?.lat, userOrigin?.lon)) return
-    // Modrá tečka jen u skutečné GPS — ruční lokalita není „tvoje poloha“.
     if (userOrigin.type !== 'gps') return
 
     const group = L.layerGroup()
@@ -589,88 +732,14 @@ export default function RestaurantMap({
   }, [userOrigin, ready])
 
   return (
-    <section className={expanded ? 'restaurant-map is-expanded' : 'restaurant-map'} aria-label="Mapa restaurací v Brně">
-      <div className="restaurant-map-toolbar">
-        <p className="restaurant-map-count">
-          {places.length === 0
-            ? 'Žádný podnik s platnými souřadnicemi v aktuálních filtrech.'
-            : `${places.length} ${places.length === 1 ? 'bod' : places.length < 5 ? 'body' : 'bodů'} na mapě`}
-        </p>
-        <p className="restaurant-map-hint">
-          Klikni na bod pro kartu. U blízkých podniků ukazujeme názvy, které se vejdou vedle sebe.
-        </p>
-        <div className="restaurant-map-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onLocate?.()}
-            disabled={locating || !onLocate}
-            aria-busy={locating}
-          >
-            {locating ? 'Zjišťuji polohu…' : 'Moje poloha'}
-          </button>
-          {places.length > 0 ? (
-            <button type="button" className="btn btn-secondary restaurant-map-fit" onClick={fitAllPlaces}>
-              Všechny body
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-secondary"
-            aria-pressed={expanded}
-            onClick={() => setExpanded((value) => !value)}
-          >
-            {expanded ? 'Zmenšit' : 'Zvětšit'}
-          </button>
-          {hasOrigin && onForget ? (
-            <button type="button" className="btn btn-secondary" onClick={onForget}>
-              Zapomenout polohu
-            </button>
-          ) : null}
-          {showAreaSearch && onAreaSearch ? (
-            <button
-              type="button"
-              className="btn btn-secondary restaurant-map-area"
-              onClick={() => {
-                const map = mapRef.current
-                if (!map) return
-                const bounds = map.getBounds()
-                onAreaSearch({
-                  south: bounds.getSouth(),
-                  north: bounds.getNorth(),
-                  west: bounds.getWest(),
-                  east: bounds.getEast(),
-                })
-                setShowAreaSearch(false)
-              }}
-            >
-              Hledat v této oblasti
-            </button>
-          ) : null}
-          {areaFilterActive ? (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                onAreaSearch?.(null)
-                setShowAreaSearch(false)
-              }}
-            >
-              Zrušit oblast
-            </button>
-          ) : null}
-        </div>
-        {locationError ? (
-          <p className="restaurant-map-hint" role="status">
-            {locationError} Mapa Brna funguje dál.
-          </p>
-        ) : null}
-        {basemapError ? (
-          <p className="restaurant-map-hint" role="status">
-            {basemapError}
-          </p>
-        ) : null}
-      </div>
+    <section
+      className="restaurant-map restaurant-map--immersive"
+      aria-label="Mapa restaurací v Brně"
+      data-testid="restaurant-map"
+      data-map-ready={ready ? 'true' : 'false'}
+      data-selected-id={visibleId || undefined}
+      data-sheet-open={picked ? 'true' : 'false'}
+    >
       <div
         id={`map-${mapId}`}
         ref={containerRef}
@@ -678,47 +747,103 @@ export default function RestaurantMap({
         role="application"
         aria-label="Interaktivní mapa Brna"
       />
-      {picked ? (
-        <div className="map-place-sheet-host">
-          <PlaceCard
-            place={picked}
-            compact
-            onClose={() => {
-              setPickedId('')
-              onSelectRef.current?.('')
-            }}
-          />
-        </div>
-      ) : null}
-      {places.length === 0 ? (
-        <p className="restaurant-map-empty" role="status">
-          Zkus uvolnit filtry, nebo přepni zpět na seznam.{' '}
-          <Link to="/results">Otevřít výsledky</Link>
+
+      <div className="restaurant-map-float-controls" data-testid="map-controls">
+        <p className="restaurant-map-count visually-hidden" aria-live="polite">
+          {places.length === 0
+            ? 'Žádný podnik s platnými souřadnicemi v aktuálních filtrech.'
+            : `${places.length} ${places.length === 1 ? 'bod' : places.length < 5 ? 'body' : 'bodů'} na mapě`}
         </p>
-      ) : (
-        <div className="map-place-sheet">
-          <p className="map-place-sheet-title">{hasOrigin ? 'Nejbližší podniky' : 'Podniky v aktuálním filtru'}</p>
-          <ul className="map-place-sheet-list">
-            {sheetPlaces.map((place) => (
-              <li key={place.id}>
-                <button
-                  type="button"
-                  className={`map-place-sheet-item${place.id === visibleId ? ' is-active' : ''}`}
-                  aria-current={place.id === visibleId ? 'true' : undefined}
-                  onClick={() => pickPlace(place.id)}
-                >
-                  <span>{place.name}</span>
-                  <span className="map-place-sheet-meta">
-                    {[place.sponsored ? SPONSORED_LABEL : '', place.cuisineLabel, place.priceLabel, place.distanceLabel]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        <button
+          type="button"
+          className="restaurant-map-fab"
+          onClick={() => onLocate?.()}
+          disabled={locating || !onLocate}
+          aria-busy={locating}
+          aria-label={locating ? 'Zjišťuji polohu' : 'Moje poloha'}
+          data-testid="map-locate"
+        >
+          <span aria-hidden="true">◎</span>
+        </button>
+        {places.length > 0 ? (
+          <button
+            type="button"
+            className="restaurant-map-fab"
+            onClick={fitAllPlaces}
+            aria-label="Všechny body"
+            data-testid="map-fit"
+          >
+            <span aria-hidden="true">▣</span>
+          </button>
+        ) : null}
+        {hasOrigin && onForget ? (
+          <button type="button" className="restaurant-map-fab restaurant-map-fab--text" onClick={onForget} aria-label="Zapomenout polohu">
+            Zapomenout
+          </button>
+        ) : null}
+        {showAreaSearch && onAreaSearch ? (
+          <button
+            type="button"
+            className="restaurant-map-fab restaurant-map-fab--text"
+            data-testid="map-area-search"
+            onClick={() => {
+              const map = mapRef.current
+              if (!map) return
+              const bounds = map.getBounds()
+              onAreaSearch({
+                south: bounds.getSouth(),
+                north: bounds.getNorth(),
+                west: bounds.getWest(),
+                east: bounds.getEast(),
+              })
+              setShowAreaSearch(false)
+            }}
+          >
+            V oblasti
+          </button>
+        ) : null}
+        {areaFilterActive ? (
+          <button
+            type="button"
+            className="restaurant-map-fab restaurant-map-fab--text"
+            onClick={() => {
+              onAreaSearch?.(null)
+              setShowAreaSearch(false)
+            }}
+          >
+            Zrušit oblast
+          </button>
+        ) : null}
+      </div>
+
+      {locationError ? (
+        <p className="restaurant-map-toast" role="status">
+          {locationError}
+        </p>
+      ) : null}
+      {basemapError ? (
+        <p className="restaurant-map-toast" role="status">
+          {basemapError}
+        </p>
+      ) : null}
+
+      {picked ? (
+        <ImmersivePlaceSheet
+          place={picked}
+          onOpen={openInSearch}
+          onClose={() => {
+            setPickedId('')
+            onSelectRef.current?.('')
+            writeMapSession({ selectedId: '' })
+          }}
+        />
+      ) : null}
+
+      {places.length === 0 ? (
+        <p className="restaurant-map-empty restaurant-map-empty--overlay" role="status">
+          Žádný podnik v aktuálních filtrech.
+        </p>
+      ) : null}
     </section>
   )
 }

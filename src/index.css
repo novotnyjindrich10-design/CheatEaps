@@ -4438,6 +4438,286 @@ body:has(#root .app) #seo-snapshot {
   gap: 10px;
 }
 
+.results-page--map {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  min-height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #e8eef2;
+}
+
+.results-page--map::before {
+  display: none;
+}
+
+html:has(.results-page--map) .site-header,
+html:has(.results-page--map) header.site-header,
+html:has(.results-page--map) .site-footer {
+  display: none;
+}
+
+html:has(.results-page--map) #main-content {
+  min-height: 100dvh;
+  min-height: 100svh;
+}
+
+.results-map-immersive {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  height: 100svh;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+.results-map-floating {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 520px;
+}
+
+.results-map-floating > * {
+  pointer-events: auto;
+}
+
+.results-map-floating .search-bar {
+  margin: 0;
+  box-shadow: 0 8px 28px rgba(20, 16, 12, 0.14);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.results-map-floating-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.results-map-filter-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  font-size: 0.88rem;
+  box-shadow: 0 4px 16px rgba(20, 16, 12, 0.1);
+  cursor: pointer;
+}
+
+.results-map-filter-btn.is-active {
+  border-color: var(--theme-accent, var(--accent));
+  color: #0f6b42;
+}
+
+.results-map-floating-panel {
+  max-height: min(58dvh, 420px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 12px 36px rgba(20, 16, 12, 0.16);
+  -webkit-overflow-scrolling: touch;
+}
+
+.results-map-floating-chips .filter-chips {
+  margin: 0;
+}
+
+.restaurant-map--immersive {
+  position: absolute;
+  inset: 0;
+  display: block;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  z-index: 1;
+}
+
+.restaurant-map--immersive .restaurant-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.restaurant-map-float-controls {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  z-index: 18;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.restaurant-map-fab {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  border-radius: 14px;
+  background: color-mix(in srgb, #fff 94%, transparent);
+  box-shadow: 0 6px 18px rgba(20, 16, 12, 0.14);
+  color: #1c1917;
+  font: inherit;
+  cursor: pointer;
+}
+
+.restaurant-map-fab:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.restaurant-map-fab--text {
+  width: auto;
+  min-width: 44px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.restaurant-map-toast {
+  position: absolute;
+  left: 12px;
+  right: 72px;
+  top: calc(118px + env(safe-area-inset-top, 0px));
+  z-index: 19;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(28, 25, 23, 0.88);
+  color: #fff;
+  font-size: 0.84rem;
+}
+
+.restaurant-map-empty--overlay {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 8px 24px rgba(20, 16, 12, 0.12);
+}
+
+.restaurant-map--immersive .map-place-sheet-host {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 22;
+  margin: 0;
+  pointer-events: none;
+}
+
+.restaurant-map--immersive .map-place-card--sheet {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, #fffdf9 96%, transparent);
+  box-shadow: 0 12px 36px rgba(20, 16, 12, 0.2);
+  animation: map-sheet-up 0.28s ease;
+}
+
+.map-place-sheet-open {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-place-photo--empty {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.restaurant-map--immersive .map-place-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+
+.map-place-meta--row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.map-place-meta--row > span:not(:last-child)::after {
+  content: '·';
+  margin-left: 10px;
+  opacity: 0.55;
+}
+
+@keyframes map-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.restaurant-card.is-map-focus {
+  outline: 2px solid var(--theme-accent, var(--accent));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-accent, var(--accent)) 22%, transparent);
+}
+
+.map-skeleton--immersive {
+  position: absolute;
+  inset: 0;
+}
+
+.map-skeleton--immersive .map-skeleton-canvas {
+  height: 100%;
+  min-height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
 .restaurant-map-toolbar {
   display: grid;
   gap: 4px;
@@ -5329,20 +5609,35 @@ body:has(#root .app) #seo-snapshot {
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
-  .restaurant-map.is-expanded .map-place-sheet-host {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  .restaurant-map--immersive .map-place-sheet-host {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .restaurant-map-float-controls {
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .results-map-immersive {
+    height: calc(100dvh - env(safe-area-inset-bottom, 0px));
+    height: calc(100svh - env(safe-area-inset-bottom, 0px));
+  }
+
+  html:has(.results-page--map) .mobile-tabbar {
+    display: block;
+  }
+
+  html:has(.results-page--map) .app {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 
   .compare-bar {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 
-  html:has(.restaurant-map.is-expanded) .mobile-tabbar,
   html.nav-drawer-open .mobile-tabbar {
     display: none;
   }
 
-  html:has(.restaurant-map.is-expanded) .app,
   html.nav-drawer-open .app {
     padding-bottom: 0;
   }

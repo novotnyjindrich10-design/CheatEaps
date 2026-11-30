@@ -43,6 +43,7 @@ import { readFilterPrefs, writeFilterPrefs } from '../utils/filterPrefs'
 import { rememberRecentSearch } from '../utils/recentSearches'
 import { emptyResultSuggestions } from '../utils/smartSearch'
 import { applyPageMeta } from '../utils/pageMeta'
+import { readMapSession } from '../utils/mapSession'
 
 function formatPlaceCount(n) {
   if (n === 1) return '1 místo'
@@ -67,10 +68,8 @@ export default function Results() {
   const listTopRef = useRef(null)
   const mapSectionRef = useRef(null)
   const mapVisitRef = useRef(0)
-  const scrolledMapVisitRef = useRef(0)
   const prefsRestoredRef = useRef(false)
   const [filtersExpanded, setFiltersExpanded] = useState(false)
-  const [mapReady, setMapReady] = useState(false)
   const [mapSelectedId, setMapSelectedId] = useState('')
   const [mapBounds, setMapBounds] = useState(null)
   const dealsGate = filters.dealsOnly
@@ -133,7 +132,16 @@ export default function Results() {
     [located, searchParams, origin, mapBounds, viewMode],
   )
   const placement = useMemo(() => partitionPlacements(matched), [matched])
-  const filtered = placement.organic
+  const filtered = useMemo(() => {
+    const organic = placement.organic
+    const focusId = filters.focusId
+    if (!focusId || viewMode === 'map') return organic
+    const idx = organic.findIndex((row) => row.id === focusId)
+    if (idx <= 0) return organic
+    const next = organic.slice()
+    const [hit] = next.splice(idx, 1)
+    return [hit, ...next]
+  }, [placement.organic, filters.focusId, viewMode])
   const sponsored = placement.sponsored
 
   const requestedPage = parsePageParam(searchParams.get('page'))
@@ -153,18 +161,17 @@ export default function Results() {
     Boolean(origin) && filters.maxDistance !== '' && routeStatus === 'error' && filtered.length === 0
   const mapPlaces = useMemo(() => [...sponsored, ...filtered], [sponsored, filtered])
 
-  const handleMapReady = useCallback(() => {
-    setMapReady(true)
-  }, [])
+  const handleMapReady = useCallback(() => {}, [])
 
   useEffect(() => {
     if (viewMode !== 'map') {
-      setMapReady(false)
-      setMapSelectedId('')
       setMapBounds(null)
       return
     }
+    const session = readMapSession()
+    if (session?.selectedId) setMapSelectedId(session.selectedId)
     mapVisitRef.current += 1
+    scrollViewportToTop()
   }, [viewMode])
 
   useEffect(() => {
@@ -188,13 +195,6 @@ export default function Results() {
     return () => window.removeEventListener(TAB_RESELECT_EVENT, onReselect)
   }, [viewMode, locate, origin, searchParams])
 
-  useEffect(() => {
-    if (viewMode !== 'map' || !mapReady || !mapSectionRef.current) return undefined
-    if (scrolledMapVisitRef.current === mapVisitRef.current) return undefined
-    scrolledMapVisitRef.current = mapVisitRef.current
-    return smoothScrollTo(mapSectionRef.current, { offset: 96, duration: 620 })
-  }, [viewMode, mapReady])
-
   useLayoutEffect(() => {
     if (viewMode === 'map') return
     const key = currentInternalPath({ pathname: '/results', search: `?${searchParams.toString()}` })
@@ -203,6 +203,16 @@ export default function Results() {
     clearScrollPosition(key)
     window.scrollTo(0, y)
   }, [searchParams, viewMode])
+
+  useEffect(() => {
+    if (viewMode === 'map' || !filters.focusId || !catalogReady) return undefined
+    const frame = window.requestAnimationFrame(() => {
+      const el = document.querySelector(`[data-place-id="${CSS.escape(filters.focusId)}"]`)
+      if (!el) return
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [viewMode, filters.focusId, catalogReady, paged.page, filtered.length])
 
   useEffect(() => {
     const label = categoryMeta?.label
@@ -317,6 +327,202 @@ export default function Results() {
   }
   const filtersActive = chips.length > 0
 
+  const searchBar = (
+    <SearchBar
+      value={filters.search}
+      restaurants={restaurants}
+      onChange={(search) => {
+        const next = { ...filters, search }
+        if (search.trim() && (filters.sortBy === '' || filters.sortBy === 'quality')) {
+          next.sortBy = 'relevance'
+        }
+        if (!search.trim() && filters.sortBy === 'relevance') next.sortBy = ''
+        updateFilters(next, { history: 'replace' })
+      }}
+      onPick={(suggestion) => {
+        if (suggestion.kind === 'restaurant') {
+          rememberRecentSearch(suggestion.label || suggestion.name || '')
+          navigate(`/restaurant/${suggestion.id}`)
+          return
+        }
+        if (suggestion.kind === 'category') {
+          rememberRecentSearch(suggestion.label || suggestion.id)
+          updateFilters({ ...filters, cuisineType: suggestion.id, search: '' })
+          return
+        }
+        const query = suggestion.query || suggestion.label
+        rememberRecentSearch(query)
+        updateFilters({
+          ...filters,
+          search: query,
+          sortBy: 'relevance',
+        })
+      }}
+    />
+  )
+
+  const filterControls = (
+    <>
+      <CategoryStrip
+        variant="grid"
+        autoScroll={false}
+        activeType={activeType}
+        dealsActive={filters.dealsOnly}
+        onSelect={(type) => {
+          if (isDealsCategory(type)) {
+            if (!filters.dealsOnly && session.ready && !session.authenticated) {
+              navigate(dealsLogin)
+              return
+            }
+            updateFilters({ ...filters, dealsOnly: !filters.dealsOnly })
+            return
+          }
+          updateFilters(applyCategorySelection(filters, activeType === type ? '' : type))
+        }}
+      />
+
+      {searchBar}
+
+      {intentNotes.length > 0 ? (
+        <p className="location-bar-caption">
+          Z hledání: {intentNotes.join(', ')}. Neznámá a odhadovaná cena se do limitu nepočítá.
+        </p>
+      ) : null}
+
+      <LocationBar places={located} />
+      {viewMode === 'map' && !origin ? <LocationPrompt /> : null}
+
+      <ResultsFilters
+        filters={filters}
+        onChange={(next) => {
+          if (next.dealsOnly && !filters.dealsOnly && session.ready && !session.authenticated) {
+            navigate(dealsLogin)
+            return
+          }
+          updateFilters(next)
+        }}
+        hasOrigin={Boolean(origin)}
+        expanded={filtersExpanded}
+        onExpandedChange={setFiltersExpanded}
+      />
+
+      {filtersActive ? (
+        <div className="filter-chip-row">
+          <ul className="filter-chips" aria-label="Aktivní filtry">
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                <button
+                  type="button"
+                  className="filter-chip"
+                  onClick={() => updateFilters({ ...filters, ...chip.clear })}
+                >
+                  {chip.label}
+                  <span aria-hidden="true">×</span>
+                  <span className="visually-hidden">Zrušit</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn-secondary" onClick={clearAllFilters}>
+            Resetovat vše
+          </button>
+          {intentNotes.some((note) => note.includes('Kč')) ? (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                updateFilters({
+                  ...filters,
+                  search: searchWithoutIntent(filters.search, 'budget'),
+                })
+              }
+            >
+              Zrušit cenový limit z hledání
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  )
+
+  if (viewMode === 'map' && (!dealsGate || (session.ready && session.authenticated))) {
+    return (
+      <main className={`page results-page results-page--map theme-${theme}`}>
+        <h1 className="visually-hidden">Mapa restaurací v Brně</h1>
+        <div ref={mapSectionRef} className="results-map-immersive" data-testid="results-map-immersive">
+          <div className="results-map-floating" data-testid="map-floating-search">
+            {searchBar}
+            <div className="results-map-floating-row">
+              <button
+                type="button"
+                className={`results-map-filter-btn${filtersExpanded || filtersActive ? ' is-active' : ''}`}
+                aria-expanded={filtersExpanded}
+                onClick={() => setFiltersExpanded((value) => !value)}
+              >
+                Filtry{filtersActive ? ` (${chips.length})` : ''}
+              </button>
+              <button
+                type="button"
+                className="results-map-filter-btn"
+                onClick={() => updateFilters({ ...filters, view: 'list', focusId: mapSelectedId || filters.focusId || '' }, { resetPage: false })}
+              >
+                Seznam
+              </button>
+            </div>
+            {filtersExpanded ? (
+              <div className="results-map-floating-panel" data-testid="map-floating-filters">
+                {filterControls}
+              </div>
+            ) : filtersActive ? (
+              <div className="results-map-floating-chips">
+                <ul className="filter-chips" aria-label="Aktivní filtry">
+                  {chips.slice(0, 4).map((chip) => (
+                    <li key={chip.key}>
+                      <button
+                        type="button"
+                        className="filter-chip"
+                        onClick={() => updateFilters({ ...filters, ...chip.clear })}
+                      >
+                        {chip.label}
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+          <Suspense
+            fallback={
+              <div className="map-skeleton map-skeleton--immersive" aria-busy="true" aria-label="Načítám mapu">
+                <div className="map-skeleton-canvas" />
+              </div>
+            }
+          >
+            <RestaurantMap
+              restaurants={mapPlaces}
+              selectedId={mapSelectedId}
+              onSelect={setMapSelectedId}
+              userOrigin={origin}
+              locating={locationStatus === 'locating'}
+              locationError={locationError}
+              focusToken={mapFocusToken}
+              onReady={handleMapReady}
+              areaFilterActive={Boolean(mapBounds)}
+              onAreaSearch={setMapBounds}
+              searchFilters={filters}
+              onLocate={() => {
+                setMapFocusToken((token) => token + 1)
+                locate({ forceRefresh: Boolean(origin), highAccuracy: Boolean(origin) })
+              }}
+              onForget={forgetOrigin}
+            />
+          </Suspense>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className={`page results-page theme-${theme}`}>
       <CategoryDecorations theme={theme} />
@@ -370,115 +576,7 @@ export default function Results() {
       {!dealsGate || (session.ready && session.authenticated) ? (
         <div className="results-layout">
           <aside className="results-controls" aria-label="Hledání a filtry">
-            <CategoryStrip
-              variant="grid"
-              autoScroll={false}
-              activeType={activeType}
-              dealsActive={filters.dealsOnly}
-              onSelect={(type) => {
-                if (isDealsCategory(type)) {
-                  if (!filters.dealsOnly && session.ready && !session.authenticated) {
-                    navigate(dealsLogin)
-                    return
-                  }
-                  updateFilters({ ...filters, dealsOnly: !filters.dealsOnly })
-                  return
-                }
-                updateFilters(applyCategorySelection(filters, activeType === type ? '' : type))
-              }}
-            />
-
-            <SearchBar
-              value={filters.search}
-              restaurants={restaurants}
-              onChange={(search) => {
-                const next = { ...filters, search }
-                if (search.trim() && (filters.sortBy === '' || filters.sortBy === 'quality')) {
-                  next.sortBy = 'relevance'
-                }
-                if (!search.trim() && filters.sortBy === 'relevance') next.sortBy = ''
-                updateFilters(next, { history: 'replace' })
-              }}
-              onPick={(suggestion) => {
-                if (suggestion.kind === 'restaurant') {
-                  rememberRecentSearch(suggestion.label || suggestion.name || '')
-                  navigate(`/restaurant/${suggestion.id}`)
-                  return
-                }
-                if (suggestion.kind === 'category') {
-                  rememberRecentSearch(suggestion.label || suggestion.id)
-                  updateFilters({ ...filters, cuisineType: suggestion.id, search: '' })
-                  return
-                }
-                const query = suggestion.query || suggestion.label
-                rememberRecentSearch(query)
-                updateFilters({
-                  ...filters,
-                  search: query,
-                  sortBy: 'relevance',
-                })
-              }}
-            />
-
-            {intentNotes.length > 0 ? (
-              <p className="location-bar-caption">
-                Z hledání: {intentNotes.join(', ')}. Neznámá a odhadovaná cena se do limitu nepočítá.
-              </p>
-            ) : null}
-
-            <LocationBar places={located} />
-            {viewMode === 'map' && !origin ? <LocationPrompt /> : null}
-
-            <ResultsFilters
-              filters={filters}
-              onChange={(next) => {
-                if (next.dealsOnly && !filters.dealsOnly && session.ready && !session.authenticated) {
-                  navigate(dealsLogin)
-                  return
-                }
-                updateFilters(next)
-              }}
-              hasOrigin={Boolean(origin)}
-              expanded={filtersExpanded}
-              onExpandedChange={setFiltersExpanded}
-            />
-
-            {filtersActive ? (
-              <div className="filter-chip-row">
-                <ul className="filter-chips" aria-label="Aktivní filtry">
-                  {chips.map((chip) => (
-                    <li key={chip.key}>
-                      <button
-                        type="button"
-                        className="filter-chip"
-                        onClick={() => updateFilters({ ...filters, ...chip.clear })}
-                      >
-                        {chip.label}
-                        <span aria-hidden="true">×</span>
-                        <span className="visually-hidden">Zrušit</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="btn btn-secondary" onClick={clearAllFilters}>
-                  Resetovat vše
-                </button>
-                {intentNotes.some((note) => note.includes('Kč')) ? (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() =>
-                      updateFilters({
-                        ...filters,
-                        search: searchWithoutIntent(filters.search, 'budget'),
-                      })
-                    }
-                  >
-                    Zrušit cenový limit z hledání
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
+            {filterControls}
           </aside>
 
           <section className="results-main" aria-label="Seznam podniků" ref={listTopRef}>
@@ -495,98 +593,66 @@ export default function Results() {
                 type="button"
                 className={`results-view-btn${viewMode === 'map' ? ' is-active' : ''}`}
                 aria-pressed={viewMode === 'map'}
-                onClick={() => updateFilters({ ...filters, view: 'map' }, { resetPage: false })}
+                onClick={() => updateFilters({ ...filters, view: 'map', focusId: '' }, { resetPage: false })}
               >
                 Mapa
               </button>
             </div>
 
-            {viewMode === 'map' ? (
-              <div ref={mapSectionRef} className="results-map-anchor">
-                <Suspense
-                  fallback={
-                    <div className="map-skeleton" aria-busy="true" aria-label="Načítám mapu">
-                      <div className="map-skeleton-canvas" />
-                      <p className="section-desc">Načítám mapu…</p>
-                    </div>
-                  }
-                >
-                  <RestaurantMap
-                    restaurants={mapPlaces}
-                    selectedId={mapSelectedId}
-                    onSelect={setMapSelectedId}
-                    userOrigin={origin}
-                    locating={locationStatus === 'locating'}
-                    locationError={locationError}
-                    focusToken={mapFocusToken}
-                    onReady={handleMapReady}
-                    areaFilterActive={Boolean(mapBounds)}
-                    onAreaSearch={setMapBounds}
-                    onLocate={() => {
-                      setMapFocusToken((token) => token + 1)
-                      locate({ forceRefresh: Boolean(origin), highAccuracy: Boolean(origin) })
-                    }}
-                    onForget={forgetOrigin}
-                  />
-                </Suspense>
+            {sponsored.length > 0 ? (
+              <section aria-labelledby="sponsored-results-title">
+                <h2 id="sponsored-results-title" className="section-title">
+                  {SPONSORED_LABEL}
+                </h2>
+                <p className="section-desc">
+                  Placené umístění s označením Sponzorováno. Není to organické doporučení ani hodnocení
+                  návštěvníků.
+                </p>
+                <ul className="restaurant-list">
+                  {sponsored.map((restaurant, index) => (
+                    <li key={restaurant.id}>
+                      <RestaurantCard
+                        restaurant={restaurant}
+                        index={index}
+                        highlighted={restaurant.id === filters.focusId}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {filtered.length === 0 && sponsored.length === 0 ? (
+              <div className="empty-state">
+                <p role={!catalogReady ? 'status' : undefined}>{emptyMessage}</p>
+                {catalogReady && filters.search.trim() ? (
+                  <EmptySearchHints query={filters.search} />
+                ) : null}
+                {catalogReady ? (
+                  <button type="button" className="btn btn-secondary" onClick={clearAllFilters}>
+                    Resetovat filtry
+                  </button>
+                ) : null}
               </div>
             ) : (
               <>
-                {sponsored.length > 0 ? (
-                  <section aria-labelledby="sponsored-results-title">
-                    <h2 id="sponsored-results-title" className="section-title">
-                      {SPONSORED_LABEL}
-                    </h2>
-                    <p className="section-desc">
-                      Placené umístění s označením Sponzorováno. Není to organické doporučení ani hodnocení
-                      návštěvníků.
-                    </p>
-                    <ul className="restaurant-list">
-                      {sponsored.map((restaurant, index) => (
-                        <li key={restaurant.id}>
-                          <RestaurantCard restaurant={restaurant} index={index} />
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
-                {filtered.length === 0 && sponsored.length === 0 ? (
-                  <div className="empty-state">
-                    <p role={!catalogReady ? 'status' : undefined}>{emptyMessage}</p>
-                    {catalogReady && filters.search.trim() ? (
-                      <EmptySearchHints query={filters.search} />
-                    ) : null}
-                    {catalogReady ? (
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={clearAllFilters}
-                      >
-                        Resetovat filtry
-                      </button>
-                    ) : null}
-                  </div>
-                ) : (
-                  <>
-                    <div className="results-summary">
-                      <p>
-                        Zobrazuji {paged.startIndex}–{paged.endIndex} z {paged.total}
-                      </p>
-                    </div>
-                    <ul className={`restaurant-list${filters.dealsOnly ? ' restaurant-list--deals' : ''}`}>
-                      {varyPixabayOnPage(paged.items).map((restaurant, index) => (
-                        <li key={restaurant.id}>
-                          <RestaurantCard
-                            restaurant={restaurant}
-                            index={index}
-                            variant={filters.dealsOnly ? 'deal' : 'default'}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                    <ResultsPager page={paged.page} totalPages={paged.totalPages} onChange={setPage} />
-                  </>
-                )}
+                <div className="results-summary">
+                  <p>
+                    Zobrazuji {paged.startIndex}–{paged.endIndex} z {paged.total}
+                  </p>
+                </div>
+                <ul className={`restaurant-list${filters.dealsOnly ? ' restaurant-list--deals' : ''}`}>
+                  {varyPixabayOnPage(paged.items).map((restaurant, index) => (
+                    <li key={restaurant.id}>
+                      <RestaurantCard
+                        restaurant={restaurant}
+                        index={index}
+                        variant={filters.dealsOnly ? 'deal' : 'default'}
+                        highlighted={restaurant.id === filters.focusId}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <ResultsPager page={paged.page} totalPages={paged.totalPages} onChange={setPage} />
               </>
             )}
           </section>

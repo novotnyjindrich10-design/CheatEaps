@@ -251,6 +251,9 @@ export function parseResultsSearchParams(searchParams) {
   const vegetarianOnly = searchParams.get('veg') === '1'
   const view = searchParams.get('view') === 'map' ? 'map' : 'list'
 
+  const focusRaw = String(searchParams.get('focus') || '').trim()
+  const focusId = /^[a-z0-9][a-z0-9-]{0,79}$/i.test(focusRaw) ? focusRaw : ''
+
   return {
     search: searchParams.get('q') ?? '',
     maxBudget: finiteParam(searchParams.get('budget')),
@@ -264,6 +267,7 @@ export function parseResultsSearchParams(searchParams) {
     hoursOnly: searchParams.get('hours') === '1',
     openNowOnly: searchParams.get('open') === '1',
     view,
+    focusId,
   }
 }
 
@@ -284,5 +288,6 @@ export function buildResultsSearchParams(filters) {
   if (filters.hoursOnly) params.set('hours', '1')
   if (filters.openNowOnly) params.set('open', '1')
   if (filters.view === 'map') params.set('view', 'map')
+  if (filters.focusId && filters.view !== 'map') params.set('focus', filters.focusId)
   return params
 }

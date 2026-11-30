@@ -18,7 +18,7 @@ import { useCompare } from '../context/CompareContext'
 import { showSponsoredLabel, SPONSORED_LABEL } from '../constants/monetization'
 import { saveScrollPosition } from '../utils/scrollRestore'
 
-export default function RestaurantCard({ restaurant, index = 0, variant = 'default' }) {
+export default function RestaurantCard({ restaurant, index = 0, variant = 'default', highlighted = false }) {
   const from = currentInternalPath(useLocation())
   const compare = useCompare()
   const inCompare = compare.has(restaurant?.id)
@@ -54,7 +54,8 @@ export default function RestaurantCard({ restaurant, index = 0, variant = 'defau
 
   return (
     <article
-      className={`restaurant-card restaurant-card--${category}${isDeal ? ' restaurant-card--deal' : ''}${showSponsoredLabel(restaurant) ? ` restaurant-card--sponsored restaurant-card--sponsored-${restaurant.sponsorship?.planId || 'start'}` : ''}`}
+      data-place-id={id}
+      className={`restaurant-card restaurant-card--${category}${isDeal ? ' restaurant-card--deal' : ''}${showSponsoredLabel(restaurant) ? ` restaurant-card--sponsored restaurant-card--sponsored-${restaurant.sponsorship?.planId || 'start'}` : ''}${highlighted ? ' is-map-focus' : ''}`}
       style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
     >
       <Link

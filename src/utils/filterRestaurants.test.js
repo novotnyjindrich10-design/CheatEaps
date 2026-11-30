@@ -374,6 +374,9 @@ describe('filtry dohromady', () => {
     const withOpen = parseResultsSearchParams(buildResultsSearchParams({ openNowOnly: true }))
     assert.equal(withOpen.openNowOnly, true)
     assert.equal(buildResultsSearchParams({ openNowOnly: true }).get('open'), '1')
+    assert.equal(parseResultsSearchParams(new URLSearchParams('focus=place-42')).focusId, 'place-42')
+    assert.equal(buildResultsSearchParams({ focusId: 'place-42', view: 'list' }).get('focus'), 'place-42')
+    assert.equal(buildResultsSearchParams({ focusId: 'place-42', view: 'map' }).get('focus'), null)
   })
 
   it('relevance při stejném skóre upřednostní kvalitnější záznam', () => {

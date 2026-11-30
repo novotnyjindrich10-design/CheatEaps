@@ -1,6 +1,8 @@
 import { getCategoryMeta } from '../constants/filters.js'
 import { BRNO_BOUNDS, hasVerifiedCoordinates } from './geo.js'
 import { formatRatingNumber, formatReviewCount, hasGoogleRating, osmDirectionsUrl } from './googleRating.js'
+import { presentOsmContact } from './osmContact.js'
+import { openingStatusNow } from './openingStatus.js'
 import { resolveDetailHero } from './placePhoto.js'
 import { formatCardPrice } from './price.js'
 import { presentRouteDistance } from './routeDistance.js'
@@ -58,6 +60,19 @@ function cardDistance(place) {
   return { distanceKm: place.distanceKm, distanceLabel }
 }
 
+function cardHours(place) {
+  const contact = presentOsmContact(place)
+  const hoursRaw = contact.hoursRaw
+  if (!hoursRaw) return { hoursLabel: '', openState: '' }
+  const status = openingStatusNow(hoursRaw)
+  if (status.status === 'open') return { hoursLabel: 'Otevřeno', openState: 'open' }
+  if (status.status === 'closed') return { hoursLabel: 'Zavřeno', openState: 'closed' }
+  const display = contact.hoursDisplay || ''
+  if (!display) return { hoursLabel: '', openState: '' }
+  const short = display.length > 48 ? `${display.slice(0, 47).trim()}…` : display
+  return { hoursLabel: short, openState: '' }
+}
+
 /**
  * Body pro mapu z už filtrovaného seznamu.
  * Neplatné / mimo Brno souřadnice vynechá.
@@ -71,6 +86,7 @@ export function placesForMap(restaurants) {
     const cardPrice = formatCardPrice(place)
     const photo = cardPhoto(place)
     const distance = cardDistance(place)
+    const hours = cardHours(place)
     const cuisineLabel = getCategoryMeta(place.category)?.label || ''
     out.push({
       id: place.id,
@@ -86,6 +102,8 @@ export function placesForMap(restaurants) {
       priceLabel: cardPrice.primary !== '—' ? cardPrice.primary : '',
       priceStatus: cardPrice.status || '',
       ratingLabel: cardRating(place),
+      hoursLabel: hours.hoursLabel,
+      openState: hours.openState,
       ...photo,
       ...distance,
       detailPath: `/restaurant/${encodeURIComponent(place.id)}`,

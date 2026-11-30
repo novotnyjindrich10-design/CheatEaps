@@ -21,7 +21,7 @@ test.describe('final polish — mapa s mock dlaždicemi', () => {
     await openAsGuest(page, { allowMapTiles: true })
     await page.goto('/results?view=map&type=pizza')
     await ready(page)
-    await expect(page.getByRole('button', { name: 'Mapa' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByTestId('results-map-immersive')).toBeVisible()
     await expect(page.locator('.restaurant-map-canvas')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.restaurant-map-count')).toContainText(/bod/)
     await expect(page.locator('.leaflet-control-attribution')).toContainText(/OpenStreetMap/i)
@@ -34,21 +34,26 @@ test.describe('final polish — mapa s mock dlaždicemi', () => {
     await expect(page.locator('.restaurant-list li').first()).toBeVisible()
   })
 
-  test('karta na mapě má detail, navigaci a panel podniků', async ({ page }) => {
+  test('karta na mapě otevře Hledat s focus ID', async ({ page }) => {
     await openAsGuest(page, { allowMapTiles: true })
     await page.goto('/results?view=map&type=pizza')
     await ready(page)
-    await expect(page.getByRole('button', { name: 'Moje poloha' })).toBeVisible()
-    const item = page.locator('.map-place-sheet-item').first()
-    await expect(item).toBeVisible()
-    await item.click()
-    await expect(page.getByRole('link', { name: 'Zobrazit detail' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Navigovat' })).toHaveAttribute('href', /openstreetmap\.org/)
-    await page.getByRole('link', { name: 'Zobrazit detail' }).click()
-    await expect(page).toHaveURL(/\/restaurant\//)
+    await expect(page.getByTestId('map-locate')).toBeVisible()
+    const placeId = await page.waitForFunction(() => {
+      const ids = window.__foodgouMap?.placeIds?.() || []
+      return ids[0] || null
+    })
+    const id = await placeId.jsonValue()
+    await page.evaluate((nextId) => window.__foodgouMap?.pick?.(nextId), id)
+    const card = page.getByTestId('map-place-card')
+    await expect(card).toBeVisible({ timeout: 10_000 })
+    await expect(card).toHaveAttribute('data-place-id', id)
+    await card.click()
+    await expect(page).toHaveURL(new RegExp(`[?&]focus=${id}`))
+    await expect(page.locator(`.restaurant-card.is-map-focus[data-place-id="${id}"]`)).toBeVisible()
   })
 
-  test('povolená poloha ukáže vzdálenost a mapa zůstane použitelná', async ({ page }) => {
+  test('povolená poloha mapu neshodí a ovládání zůstane', async ({ page }) => {
     await page.addInitScript(() => {
       const position = {
         coords: { latitude: 49.1951, longitude: 16.6068, accuracy: 20 },
@@ -67,8 +72,7 @@ test.describe('final polish — mapa s mock dlaždicemi', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/results?view=map&type=pizza')
     await ready(page)
-    await page.getByRole('button', { name: 'Moje poloha' }).click()
-    await expect(page.locator('.map-place-sheet-meta').first()).toContainText(/km|m/, { timeout: 10_000 })
+    await page.getByTestId('map-locate').click()
     await expect(page.locator('.restaurant-map-canvas')).toBeVisible()
     const overflow = await noHorizontalOverflow(page)
     expect(overflow.overflow).toBe(false)
@@ -103,7 +107,7 @@ test.describe('final polish — mapa s mock dlaždicemi', () => {
     await openAsGuest(page, { allowMapTiles: true })
     await page.goto('/results?view=map&type=pizza')
     await ready(page)
-    await page.getByRole('button', { name: 'Moje poloha' }).click()
+    await page.getByTestId('map-locate').click()
     await expect(page.locator('.restaurant-map-canvas')).toBeVisible()
     await expect(page.locator('.restaurant-map-count')).toContainText(/bod/)
   })
