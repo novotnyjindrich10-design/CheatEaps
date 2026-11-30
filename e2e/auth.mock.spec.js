@@ -13,7 +13,41 @@ test.describe('auth jen proti mockovanému API', () => {
             ok: true,
             authenticated: false,
             needsConfirmation: true,
+            email: 'tester@example.com',
             message: 'Potvrď e-mail a pak se přihlas.',
+          },
+        }
+      }
+      if (request.path === '/api/auth/resend-confirmation') {
+        return {
+          body: {
+            ok: true,
+            sent: true,
+            message: 'Pokud účet čeká na potvrzení, poslali jsme nový odkaz.',
+          },
+        }
+      }
+      if (request.path === '/api/auth/change-password') {
+        return { body: { ok: true, passwordUpdated: true, message: 'Heslo je změněné.' } }
+      }
+      if (request.path === '/api/auth/change-email') {
+        return {
+          body: {
+            ok: true,
+            sent: true,
+            message: 'Poslali jsme potvrzovací odkaz na novou adresu.',
+          },
+        }
+      }
+      if (request.path === '/api/auth/confirm-email') {
+        session = { ...USER }
+        return {
+          body: {
+            ok: true,
+            confirmed: true,
+            authenticated: true,
+            email: USER.email,
+            message: 'E-mail je potvrzený. Můžeš se přihlásit.',
           },
         }
       }
@@ -51,6 +85,23 @@ test.describe('auth jen proti mockovanému API', () => {
     await page.getByLabel('Heslo').fill('heslo-test-123')
     await page.getByRole('button', { name: 'Vytvořit účet' }).click()
     await expect(page.getByText('Potvrď e-mail a pak se přihlas.')).toBeVisible()
+    await page.getByRole('button', { name: 'Poslat potvrzení znovu' }).click()
+    await expect(page.getByText('Pokud účet čeká na potvrzení, poslali jsme nový odkaz.')).toBeVisible()
+
+    await page.goto('/potvrzeni-emailu#access_token=mock-access&refresh_token=mock-refresh&type=signup')
+    await expect(page.getByText('E-mail je potvrzený')).toBeVisible()
+    await page.getByRole('link', { name: 'Pokračovat do FoodGou' }).click()
+    await expect(page).toHaveURL(/\/oblibene/)
+    await expect(page.getByText('tester@example.com').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Dhaba Beas Panská' })).toBeVisible({ timeout: 20_000 })
+
+    await page.getByLabel('Nové heslo').fill('heslo-test-456')
+    await page.getByLabel('Heslo znovu').fill('heslo-test-456')
+    await page.getByRole('button', { name: 'Uložit heslo' }).click()
+    await expect(page.getByText('Heslo je změněné.')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Odhlásit' }).first().click()
+    await expect(page.getByRole('link', { name: 'Přihlásit se' }).first()).toBeVisible()
 
     await page.goto('/prihlaseni?next=%2Foblibene')
     await page.getByLabel('E-mail').fill('tester@example.com')

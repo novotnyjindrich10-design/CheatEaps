@@ -25,6 +25,12 @@ export default function Favorites() {
   const [source, setSource] = useState('local')
   const [confirmDelete, setConfirmDelete] = useState('')
   const [deleteState, setDeleteState] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [newPasswordAgain, setNewPasswordAgain] = useState('')
+  const [passwordState, setPasswordState] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [emailState, setEmailState] = useState('')
+  const [accountPending, setAccountPending] = useState(false)
 
   useEffect(() => {
     if (!session.ready) return undefined
@@ -87,6 +93,61 @@ export default function Favorites() {
   const login = loginPath('/oblibene')
   const signup = loginPath('/oblibene', 'signup')
 
+  async function changePassword(event) {
+    event.preventDefault()
+    setPasswordState('')
+    if (newPassword !== newPasswordAgain) {
+      setPasswordState('Hesla se neshodují.')
+      return
+    }
+    setAccountPending(true)
+    try {
+      const response = await fetchWithTimeout('/api/auth/change-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: newPassword }),
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok || !body.ok) {
+        setPasswordState(body.message || 'Heslo se nepodařilo změnit.')
+        return
+      }
+      setNewPassword('')
+      setNewPasswordAgain('')
+      setPasswordState(body.message || 'Heslo je změněné.')
+    } catch {
+      setPasswordState('Heslo se nepodařilo změnit.')
+    } finally {
+      setAccountPending(false)
+    }
+  }
+
+  async function changeEmail(event) {
+    event.preventDefault()
+    setEmailState('')
+    setAccountPending(true)
+    try {
+      const response = await fetchWithTimeout('/api/auth/change-email', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: newEmail }),
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok || !body.ok) {
+        setEmailState(body.message || 'E-mail se nepodařilo změnit.')
+        return
+      }
+      setNewEmail('')
+      setEmailState(body.message || 'Poslali jsme potvrzovací odkaz.')
+    } catch {
+      setEmailState('E-mail se nepodařilo změnit.')
+    } finally {
+      setAccountPending(false)
+    }
+  }
+
   async function deleteAccount(event) {
     event.preventDefault()
     setDeleteState('Mažu účet…')
@@ -127,6 +188,55 @@ export default function Favorites() {
           <button type="button" className="btn btn-secondary" onClick={logout}>
             Odhlásit
           </button>
+          <form className="account-settings" onSubmit={changePassword}>
+            <p className="section-desc">Změna hesla u přihlášeného účtu.</p>
+            <label>
+              Nové heslo
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                required
+                minLength={8}
+                onChange={(event) => setNewPassword(event.target.value)}
+              />
+            </label>
+            <label>
+              Heslo znovu
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPasswordAgain}
+                required
+                minLength={8}
+                onChange={(event) => setNewPasswordAgain(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="btn btn-secondary" disabled={accountPending}>
+              Uložit heslo
+            </button>
+            {passwordState ? <p role="status">{passwordState}</p> : null}
+          </form>
+          <form className="account-settings" onSubmit={changeEmail}>
+            <p className="section-desc">
+              Změna e-mailu vyžaduje potvrzení odkazu na nové adrese. Stará adresa zůstane, dokud odkaz
+              neotevřeš.
+            </p>
+            <label>
+              Nový e-mail
+              <input
+                type="email"
+                autoComplete="email"
+                value={newEmail}
+                required
+                onChange={(event) => setNewEmail(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="btn btn-secondary" disabled={accountPending}>
+              Poslat potvrzení
+            </button>
+            {emailState ? <p role="status">{emailState}</p> : null}
+          </form>
           <form className="account-delete" onSubmit={deleteAccount}>
             <p className="section-desc">
               Smazání účtu zruší přihlášení a účet ve FoodGou. Katalog podniků se tím nemění.

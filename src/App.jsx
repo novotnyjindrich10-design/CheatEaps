@@ -27,6 +27,7 @@ const AdminPlaces = lazy(() => import('./pages/AdminPlaces'))
 const AdminReports = lazy(() => import('./pages/AdminReports'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const NewPassword = lazy(() => import('./pages/NewPassword'))
+const ConfirmEmail = lazy(() => import('./pages/ConfirmEmail'))
 const DealDetail = lazy(() => import('./pages/DealDetail'))
 const Favorites = lazy(() => import('./pages/Favorites'))
 const Rewards = lazy(() => import('./pages/Rewards'))
@@ -90,6 +91,7 @@ function App() {
             <Route path="/prihlaseni" element={<AuthPage mode="login" />} />
             <Route path="/registrace" element={<AuthPage mode="signup" />} />
             <Route path="/nove-heslo" element={<NewPassword />} />
+            <Route path="/potvrzeni-emailu" element={<ConfirmEmail />} />
             <Route path="/podpor-me" element={<Support />} />
             <Route path="/pro-podniky" element={<ForBusinesses />} />
             <Route path="/pro-podniky/ucet" element={<BusinessAccount />} />

@@ -16,6 +16,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [errorCode, setErrorCode] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
   const signup = mode === 'signup'
   const recover = !signup && params.get('obnova') === '1'
   const contactMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('FOODGOU — problém s registrací')}`
@@ -62,21 +63,50 @@ export default function AuthPage({ mode = 'login' }) {
     }
   }
 
-  const onSubmit = async (event) => {
-    event.preventDefault()
+  const onResendConfirmation = async () => {
     setError('')
     setErrorCode('')
     setNotice('')
     setPending(true)
     try {
+      const response = await fetch('/api/auth/resend-confirmation', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok || body.ok !== true || body.sent !== true) {
+        setErrorCode(body.error || '')
+        setError(body.message || 'Potvrzovací e-mail se nepodařilo poslat znovu.')
+        return
+      }
+      setNotice(body.message || 'Pokud účet čeká na potvrzení, poslali jsme nový odkaz.')
+    } catch {
+      setError('Služba přihlášení teď neodpovídá.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const onSubmit = async (event) => {
+    event.preventDefault()
+    setError('')
+    setErrorCode('')
+    setNotice('')
+    setNeedsConfirmation(false)
+    setPending(true)
+    try {
       const result = await submit(signup ? '/api/auth/signup' : '/api/auth/login', email, password)
       if (result.body?.needsConfirmation) {
+        setNeedsConfirmation(true)
         setNotice(result.body.message || 'Potvrď e-mail a pak se přihlas.')
         return
       }
       if (!result.ok || !result.body?.authenticated) {
         setErrorCode(result.body?.error || '')
         setError(result.body?.message || 'Přihlášení se nepovedlo.')
+        if (result.body?.error === 'email-not-confirmed') setNeedsConfirmation(true)
         return
       }
       navigate(next, { replace: true })
@@ -181,6 +211,16 @@ export default function AuthPage({ mode = 'login' }) {
                   <button type="submit" className="btn btn-secondary" disabled={pending}>
                     Zkusit znovu
                   </button>
+                  {errorCode === 'email-not-confirmed' || needsConfirmation ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={pending || !email}
+                      onClick={onResendConfirmation}
+                    >
+                      Poslat potvrzení znovu
+                    </button>
+                  ) : null}
                   <a className="btn btn-secondary" href={contactMailto}>
                     Napsat na {CONTACT_EMAIL}
                   </a>
@@ -189,6 +229,21 @@ export default function AuthPage({ mode = 'login' }) {
             </div>
           ) : null}
           {notice ? <p role="status">{notice}</p> : null}
+          {needsConfirmation ? (
+            <div className="auth-error-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={pending || !email}
+                onClick={onResendConfirmation}
+              >
+                {pending ? 'Posílám…' : 'Poslat potvrzení znovu'}
+              </button>
+              <p className="detail-metric-note">
+                Když e-mail nepřijde do pár minut, zkontroluj spam. Odkaz platí jen omezenou dobu.
+              </p>
+            </div>
+          ) : null}
           <button type="submit" className="btn btn-primary btn-block auth-submit" disabled={pending}>
             {pending ? 'Posílám…' : signup ? 'Vytvořit účet' : 'Přihlásit se'}
           </button>

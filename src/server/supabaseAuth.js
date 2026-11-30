@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 export const NEW_PASSWORD_PATH = '/nove-heslo'
+export const CONFIRM_EMAIL_PATH = '/potvrzeni-emailu'
 
 const ACCESS_COOKIE = 'ce_access'
 const REFRESH_COOKIE = 'ce_refresh'
@@ -143,13 +144,70 @@ export async function signInWithPassword(config, email, password, fetchImpl) {
   return { ok: response.ok, status: response.status, body }
 }
 
-export async function signUpWithPassword(config, email, password, fetchImpl) {
+export async function signUpWithPassword(config, email, password, fetchImpl, redirectTo = '') {
+  const payload = { email, password }
+  if (redirectTo) {
+    payload.email_redirect_to = redirectTo
+    payload.data = { email_redirect_to: redirectTo }
+  }
+  const path = redirectTo
+    ? `/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`
+    : '/auth/v1/signup'
   const response = await authFetch(
     config,
-    '/auth/v1/signup',
-    { method: 'POST', body: JSON.stringify({ email, password }) },
+    path,
+    { method: 'POST', body: JSON.stringify(payload) },
     fetchImpl,
   )
+  const body = await response.json().catch(() => ({}))
+  return { ok: response.ok, status: response.status, body }
+}
+
+export async function resendSignupConfirmation(config, email, redirectTo, fetchImpl) {
+  const response = await authFetch(
+    config,
+    '/auth/v1/resend',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'signup',
+        email,
+        options: redirectTo ? { email_redirect_to: redirectTo } : undefined,
+      }),
+    },
+    fetchImpl,
+  )
+  const body = await response.json().catch(() => ({}))
+  return { ok: response.ok, status: response.status, body }
+}
+
+export async function updateAuthenticatedPassword(config, accessToken, password, fetchImpl) {
+  const response = await fetchImpl(`${config.url}/auth/v1/user`, {
+    method: 'PUT',
+    headers: {
+      apikey: config.anonKey,
+      authorization: `Bearer ${accessToken}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ password }),
+  })
+  const body = await response.json().catch(() => ({}))
+  return { ok: response.ok, status: response.status, body }
+}
+
+export async function updateAuthenticatedEmail(config, accessToken, email, redirectTo, fetchImpl) {
+  const response = await fetchImpl(`${config.url}/auth/v1/user`, {
+    method: 'PUT',
+    headers: {
+      apikey: config.anonKey,
+      authorization: `Bearer ${accessToken}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      email,
+      ...(redirectTo ? { email_redirect_to: redirectTo } : {}),
+    }),
+  })
   const body = await response.json().catch(() => ({}))
   return { ok: response.ok, status: response.status, body }
 }
@@ -221,7 +279,7 @@ function requestOrigin(request) {
   return `${protocol}://${host}`
 }
 
-export function passwordResetRedirect(request) {
+function trustedAppOrigin(request) {
   const origin = requestOrigin(request)
   if (!origin) return null
   let parsed
@@ -236,7 +294,17 @@ export function passwordResetRedirect(request) {
   const local = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
   // Cizí Origin musí sedět s Host. Chybějící Host u nelokální adresy odmítni.
   if (!local && (!hostname || parsed.hostname !== hostname)) return null
-  return `${parsed.origin}${NEW_PASSWORD_PATH}`
+  return parsed.origin
+}
+
+export function passwordResetRedirect(request) {
+  const origin = trustedAppOrigin(request)
+  return origin ? `${origin}${NEW_PASSWORD_PATH}` : null
+}
+
+export function signupConfirmRedirect(request) {
+  const origin = trustedAppOrigin(request)
+  return origin ? `${origin}${CONFIRM_EMAIL_PATH}` : null
 }
 
 export function createAuthClient(config) {

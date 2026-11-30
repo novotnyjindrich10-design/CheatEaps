@@ -82,18 +82,137 @@ describe('přihlášení', () => {
   })
 
   it('registrace bez relace požádá o potvrzení e-mailu', async () => {
+    let signupUrl = ''
+    let signupPayload = null
     const response = await authActionHttp(
       'signup',
       new Request('http://127.0.0.1/api/auth/signup', {
         method: 'POST',
+        headers: { origin: 'http://127.0.0.1:5173', host: '127.0.0.1:5173' },
         body: JSON.stringify({ email: 'a@student.cz', password: 'hesloheslo' }),
       }),
-      { env: ENV, fetchImpl: () => jsonResponse({ id: 'user-1', email: 'a@student.cz' }) },
+      {
+        env: ENV,
+        fetchImpl: (url, options) => {
+          signupUrl = String(url)
+          signupPayload = JSON.parse(options.body)
+          return jsonResponse({ id: 'user-1', email: 'a@student.cz' })
+        },
+      },
     )
     const body = await response.json()
     assert.equal(body.needsConfirmation, true)
     assert.equal(body.authenticated, false)
     assert.equal(response.headers.getSetCookie().length, 0)
+    assert.match(signupUrl, /redirect_to=.*potvrzeni-emailu/)
+    assert.match(signupPayload.email_redirect_to, /\/potvrzeni-emailu$/)
+  })
+
+  it('znovu pošle potvrzovací e-mail a změnu hesla/e-mailu u session', async () => {
+    let resendBody = null
+    const resend = await authActionHttp(
+      'resend-confirmation',
+      new Request('http://127.0.0.1/api/auth/resend-confirmation', {
+        method: 'POST',
+        headers: { origin: 'http://127.0.0.1:5173', host: '127.0.0.1:5173' },
+        body: JSON.stringify({ email: 'a@student.cz' }),
+      }),
+      {
+        env: ENV,
+        fetchImpl: (url, options) => {
+          if (String(url).includes('/auth/v1/resend')) {
+            resendBody = JSON.parse(options.body)
+            return jsonResponse({})
+          }
+          return jsonResponse({}, 404)
+        },
+      },
+    )
+    assert.equal((await resend.json()).sent, true)
+    assert.equal(resendBody.type, 'signup')
+
+    const changedPassword = await authActionHttp(
+      'change-password',
+      new Request('http://127.0.0.1/api/auth/change-password', {
+        method: 'POST',
+        headers: { cookie: 'ce_access=access-1' },
+        body: JSON.stringify({ password: 'noveheslo99' }),
+      }),
+      {
+        env: ENV,
+        fetchImpl: (url, options) => {
+          const href = String(url)
+          if (href.endsWith('/auth/v1/user') && options?.method === 'PUT') {
+            assert.equal(JSON.parse(options.body).password, 'noveheslo99')
+            return jsonResponse({ email: 'a@student.cz' })
+          }
+          return userFetch(url)
+        },
+      },
+    )
+    assert.equal((await changedPassword.json()).passwordUpdated, true)
+
+    const changedEmail = await authActionHttp(
+      'change-email',
+      new Request('http://127.0.0.1/api/auth/change-email', {
+        method: 'POST',
+        headers: {
+          cookie: 'ce_access=access-1',
+          origin: 'http://127.0.0.1:5173',
+          host: '127.0.0.1:5173',
+        },
+        body: JSON.stringify({ email: 'nova@student.cz' }),
+      }),
+      {
+        env: ENV,
+        fetchImpl: (url, options) => {
+          const href = String(url)
+          if (href.endsWith('/auth/v1/user') && options?.method === 'PUT') {
+            const payload = JSON.parse(options.body)
+            assert.equal(payload.email, 'nova@student.cz')
+            assert.match(payload.email_redirect_to, /\/potvrzeni-emailu$/)
+            return jsonResponse({ email: 'a@student.cz' })
+          }
+          return userFetch(url)
+        },
+      },
+    )
+    assert.equal((await changedEmail.json()).sent, true)
+
+    const confirmed = await authActionHttp(
+      'confirm-email',
+      new Request('http://127.0.0.1/api/auth/confirm-email', {
+        method: 'POST',
+        body: JSON.stringify({
+          accessToken: 'access-ok',
+          refreshToken: 'refresh-ok',
+          type: 'signup',
+        }),
+      }),
+      {
+        env: ENV,
+        authClient: () => ({
+          auth: {
+            setSession: async () => ({
+              data: {
+                session: {
+                  access_token: 'access-ok',
+                  refresh_token: 'refresh-ok',
+                  expires_in: 3600,
+                  user: { email: 'a@student.cz' },
+                },
+                user: { email: 'a@student.cz' },
+              },
+              error: null,
+            }),
+          },
+        }),
+      },
+    )
+    const confirmedBody = await confirmed.json()
+    assert.equal(confirmedBody.confirmed, true)
+    assert.equal(confirmedBody.authenticated, true)
+    assert.match(confirmed.headers.getSetCookie().join(';'), /ce_access=/)
   })
 
   it('neplatnou session smaže cookies a nepřihlásí', async () => {

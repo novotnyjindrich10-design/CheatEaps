@@ -41,6 +41,10 @@ const AUTH_ACTIONS = {
   '/api/auth/recover': 'recover',
   '/api/auth/prepare-recovery': 'prepare-recovery',
   '/api/auth/update-password': 'update-password',
+  '/api/auth/confirm-email': 'confirm-email',
+  '/api/auth/resend-confirmation': 'resend-confirmation',
+  '/api/auth/change-password': 'change-password',
+  '/api/auth/change-email': 'change-email',
   '/api/auth/delete-account': 'delete-account',
 }
 

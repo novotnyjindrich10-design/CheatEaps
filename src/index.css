@@ -5435,6 +5435,7 @@ html:has(.results-page--map) #main-content {
   scroll-margin-top: calc(92px + env(safe-area-inset-top, 0px));
 }
 
+.account-settings,
 .account-delete {
   display: grid;
   flex-basis: 100%;
@@ -5445,12 +5446,14 @@ html:has(.results-page--map) #main-content {
   border-top: 1px solid var(--border);
 }
 
+.account-settings label,
 .account-delete label {
   display: grid;
   gap: 6px;
   font-weight: 700;
 }
 
+.account-settings input,
 .account-delete input {
   min-height: 44px;
   padding: 8px 12px;

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  authConfirmEmailCopy,
+  authRecoveryEmailCopy,
   escapeEmailHtml,
   inquiryRestaurantEmail,
   paymentVerifiedEmail,
@@ -38,5 +40,15 @@ describe('emailTemplates', () => {
     assert.match(active.text, /je zapnutá/)
     const wrap = wrapFoodGoEmail({ title: 'X', bodyLines: ['a', 'b'] })
     assert.match(wrap.html, /max-width:560px/)
+  })
+
+  it('auth šablony mají FOODGOU značku a CTA odkaz', () => {
+    const confirm = authConfirmEmailCopy('https://foodgou.cz/potvrzeni-emailu')
+    assert.match(confirm.html, /FOODGOU/)
+    assert.match(confirm.html, /Potvrdit e-mail/)
+    assert.match(confirm.html, /https:\/\/foodgou\.cz\/potvrzeni-emailu/)
+    const recovery = authRecoveryEmailCopy('https://example.test/nove-heslo')
+    assert.match(recovery.text, /Nastavit nové heslo/)
+    assert.match(recovery.html, /FOODGOU/)
   })
 })

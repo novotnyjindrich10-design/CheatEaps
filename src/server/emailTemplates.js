@@ -22,10 +22,22 @@ function linesToHtml(lines) {
     .join('')
 }
 
-export function wrapFoodGoEmail({ title, preheader = '', bodyLines = [], footerNote = '' }) {
+function ctaBlock(cta) {
+  if (!cta?.url || !cta?.label) return { html: '', text: '' }
+  const href = escapeEmailHtml(cta.url)
+  const label = escapeEmailHtml(cta.label)
+  return {
+    html: `<p style="margin:24px 0 8px"><a href="${href}" style="display:inline-block;background:#27AE00;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border-radius:10px">${label}</a></p>
+<p style="margin:0 0 12px;font-size:12px;line-height:1.45;color:#5a6b62;word-break:break-all">${href}</p>`,
+    text: `${cta.label}: ${cta.url}`,
+  }
+}
+
+export function wrapFoodGoEmail({ title, preheader = '', bodyLines = [], footerNote = '', cta = null }) {
   const safeTitle = escapeEmailHtml(title)
   const safePre = escapeEmailHtml(preheader)
   const body = linesToHtml(bodyLines)
+  const action = ctaBlock(cta)
   const footer = escapeEmailHtml(
     footerNote || `${BRAND_CITY} · ${CONTACT_EMAIL} · Tento e-mail není marketingový newsletter.`,
   )
@@ -48,6 +60,7 @@ ${safePre ? `<div style="display:none;max-height:0;overflow:hidden">${safePre}</
 <tr><td style="padding:24px">
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#0f2a1c">${safeTitle}</h1>
 ${body}
+${action.html}
 </td></tr>
 <tr><td style="padding:16px 24px 24px;border-top:1px solid #e2e8e4">
 <p style="margin:0;font-size:12px;line-height:1.45;color:#5a6b62">${footer}</p>
@@ -57,10 +70,52 @@ ${body}
 </table>
 </body>
 </html>`
-  const text = [title, '', ...bodyLines, '', footerNote || `${BRAND_CITY} · ${CONTACT_EMAIL}`]
+  const text = [title, '', ...bodyLines, action.text, '', footerNote || `${BRAND_CITY} · ${CONTACT_EMAIL}`]
+    .filter((line) => line !== '')
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
   return { html, text }
+}
+
+/** Textové šablony pro Supabase Auth (Management API / Dashboard). */
+export function authConfirmEmailCopy(confirmUrl = '{{ .ConfirmationURL }}') {
+  return wrapFoodGoEmail({
+    title: 'Potvrď e-mailovou adresu',
+    preheader: 'Dokonči registraci ve FoodGou Brno',
+    bodyLines: [
+      'Dobrý den,',
+      'děkujeme za registraci ve FoodGou. Potvrď e-mail kliknutím na tlačítko níže.',
+      'Odkaz platí jen omezenou dobu. Pokud jsi se neregistroval/a, e-mail ignoruj.',
+    ],
+    cta: { label: 'Potvrdit e-mail', url: confirmUrl },
+  })
+}
+
+export function authRecoveryEmailCopy(confirmUrl = '{{ .ConfirmationURL }}') {
+  return wrapFoodGoEmail({
+    title: 'Obnovení hesla',
+    preheader: 'Nastav nové heslo ve FoodGou',
+    bodyLines: [
+      'Dobrý den,',
+      'dostali jsme žádost o nové heslo k účtu FoodGou.',
+      'Klikni na tlačítko níže. Odkaz platí jen omezenou dobu a jde použít jednou.',
+      'Pokud jsi o obnovu nežádal/a, e-mail ignoruj — heslo se nezmění.',
+    ],
+    cta: { label: 'Nastavit nové heslo', url: confirmUrl },
+  })
+}
+
+export function authEmailChangeCopy(confirmUrl = '{{ .ConfirmationURL }}') {
+  return wrapFoodGoEmail({
+    title: 'Potvrď změnu e-mailu',
+    preheader: 'Potvrzení nové adresy ve FoodGou',
+    bodyLines: [
+      'Dobrý den,',
+      'potvrď novou e-mailovou adresu k účtu FoodGou.',
+      'Dokud odkaz neotevřeš, zůstává platná původní adresa.',
+    ],
+    cta: { label: 'Potvrdit nový e-mail', url: confirmUrl },
+  })
 }
 
 export function inquiryRestaurantEmail({ reference, businessName, planName, serviceLabel, amountLabel, vatNote }) {

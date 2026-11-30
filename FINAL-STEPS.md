@@ -38,17 +38,18 @@ Tajné hodnoty sem nepatří.
 
 ### Resend trial a vlastní doména
 
-S `EMAIL_FROM=FoodGou <onboarding@resend.dev>` Resend doručí spolehlivě jen na **e-mail přihlášený v Resend účtu**. Trial se neobchází.
+S `EMAIL_FROM=FoodGou <onboarding@resend.dev>` Resend doručí spolehlivě jen na **e-mail přihlášený v Resend účtu** (`novotnyjindrich10@gmail.com`). Trial se neobchází.
 
-Až budeš mít doménu, v Resend postupuj přesně takto:
+**Aktuální stav `foodgou.cz` (audit):** DNS záznamy Resend (DKIM / SPF / DMARC) už existují, ale Resend API stále vrací `The foodgou.cz domain is not verified`. Dokud není stav **Verified**, `EMAIL_FROM` zůstává na `onboarding@resend.dev` a Auth maily na cizí schránky neodejdou spolehlivě.
 
-1. Resend → Domains → Add domain → zadej odesílací doménu (například `foodgo.cz`).
-2. U záznamů, které Resend vypíše (SPF, DKIM a případně return-path), je přidej u registrátora DNS. Na hodnoty nesahej.
-3. V Resend počkej na stav Verified. Dokud verified není, `EMAIL_FROM` neměň.
-4. Teprve potom nastav Preview i Production env: `EMAIL_FROM=FOODGOU <noreply@tvoje-domena>`.
+Minimální ruční kroky:
+
+1. Otevři [Resend Domains](https://resend.com/domains) → doména `foodgou.cz` → **Verify** (nebo Add domain + Verify).
+2. Počkej na stav **Verified**. Dokud není, `EMAIL_FROM` neměň.
+3. Pak nastav Preview env: `EMAIL_FROM=FoodGou <noreply@foodgou.cz>` (`npx vercel env add EMAIL_FROM preview --git-branch foodgo-launch-preview`).
+4. Do `.env` doplň `SUPABASE_ACCESS_TOKEN` z [Supabase Access Tokens](https://supabase.com/dashboard/account/tokens) a spusť `npm run preview:auth-smtp` (SMTP + české šablony + redirecty `/nove-heslo` a `/potvrzeni-emailu`).
 5. `INQUIRY_TO_EMAIL` a Reply-To nech `foodgocz@gmail.com`.
-6. V Supabase Auth (Preview i později Production) nastav SMTP na Resend a stejný From. Redirect URL doplň až pro konkrétní doménu.
-7. Pošli zkušební registraci, obnovu hesla a poptávku na schránku, která není jen trial inbox, a ověř, že zpráva opravdu dorazila. Přijetí API není doručení.
+6. Pošli zkušební registraci, obnovu hesla a poptávku na schránku mimo trial omezení a ověř doručení ve schránce. Přijetí API není doručení.
 
 Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 
