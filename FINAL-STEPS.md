@@ -83,12 +83,25 @@ Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 
 ## Zbývá k veřejnému vydání
 
+### Stav domény (2026-11-30)
+
+| Kontrola | Stav |
+| --- | --- |
+| DNS `foodgou.cz` A | `216.198.79.1`, `64.29.17.1` (Vercel) |
+| DNS `www` CNAME | `*.vercel-dns-017.com` |
+| HTTPS cert (LE) | platný do **2027-02-28**, CN `foodgou.cz` / `www.foodgou.cz` |
+| Resend DKIM/SPF/DMARC DNS | přítomné |
+| Resend **Verified** | **NE** — API stále `domain is not verified` |
+| `EMAIL_FROM` Preview | zůstává trial `onboarding@resend.dev` |
+
+Kontrola: `node scripts/check-domain-readiness.mjs`
+
 ### Musí provozovatel
 
-1. **Právní texty** — schválit OP / GDPR / kontakt (`legal-approval`).
-2. **Provozovatel** — doplnit `src/constants/operator.js` (IČO, adresa).
-3. **Vlastní doména** — Vercel Domains + DNS + Production `PUBLIC_SITE_URL` (nahradí `cheat-eaps.vercel.app` v meta).
-4. **Resend doména** — ověřit DNS → `EMAIL_FROM=FOODGOU <noreply@tvoje-domena.cz>` (+ Auth SMTP produkce). `INQUIRY_TO_EMAIL` / Reply-To = `foodgocz@gmail.com`.
+1. **Resend Verify** — [resend.com/domains](https://resend.com/domains) → `foodgou.cz` → **Verify**. Pak Preview `EMAIL_FROM=FoodGou <noreply@foodgou.cz>` + `npm run preview:auth-smtp` (vyžaduje `SUPABASE_ACCESS_TOKEN` z [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens)).
+2. **Právní texty** — schválit OP / GDPR / kontakt; v `.env` / Vercel nastav `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení (`legal-approval`).
+3. **Provozovatel** — doplnit `src/constants/operator.js` (jméno, IČO, sídlo, e-mail, DPH). Bez toho fakturační podklad i právní stránky zůstávají neúplné.
+4. **Vlastní doména na Production** — po cutoveru odstraň gitBranch u `foodgou.cz`, nastav Production `PUBLIC_SITE_URL=https://foodgou.cz`.
 5. **Comgate** — KYC, sandbox E2E, teprve potom výslovně `PAYMENTS_LIVE`.
 6. **Produkční Supabase** — Auth redirects; migrace SQL jen po záloze a schválení.
 7. **Merge** `foodgo-launch-preview` → `main` jen na výslovný pokyn.

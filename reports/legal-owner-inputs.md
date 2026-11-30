@@ -1,6 +1,6 @@
 # Údaje, které musí dodat provozovatel
 
-Datum: 2026-11-05. Aplikace tyhle údaje nemá a sama je nedoplňuje. Dokud tu zůstanou prázdné, právní stránky nejsou hotové a nejsou právně schválené.
+Datum: 2026-11-30 (aktualizace). Aplikace tyhle údaje nemá a sama je nedoplňuje. Dokud tu zůstanou prázdné, právní stránky nejsou hotové a nejsou právně schválené.
 
 Autor projektu chce být provozovatelem a na stránce Podpoř mě uvádí, že je nezletilý. Samostatná výdělečná činnost z toho nevyplývá. Potvrzené podnikatelské oprávnění ani schválený komerční provoz v projektu nejsou.
 
@@ -25,8 +25,8 @@ V kódu odesílání e-mailu podnikům je natvrdo osobní adresa. Není to zveř
 - [ ] Doba uložení žádosti podniku, fotografie a otisku adresy odesílatele
 - [ ] Doba uložení e-mailů odeslaných přes nastavenou e-mailovou službu
 - [ ] Kdo vyřizuje žádost o přístup, opravu a výmaz a jakou cestou
-- [ ] Postup, když web výmaz účtu tlačítkem neumí
-- [ ] Zda se mají písma načítat z Google, nebo se soubory uloží u CheapEats
+- [ ] Postup žádosti o výmaz / přístup mimo tlačítko smazání účtu na Oblíbených (SMAZAT)
+- [ ] Písma jsou self-hostovaná (Plus Jakarta Sans, Fraunces) — potvrdit, že to tak má zůstat
 - [ ] Oblast, ve které běží databáze účtů
 - [ ] Jestli e-mailová služba a hosting zpracovávají údaje mimo EU nebo EHP
 - [ ] Seznam zpracovatelů, který provozovatel potvrdí

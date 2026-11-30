@@ -37,6 +37,8 @@ describe('veřejné texty etapy 1', () => {
     assert.match(app, /path="\/ochrana-osobnich-udaju"/)
     assert.match(app, /path="\/obchodni-podminky"/)
     assert.match(privacy, /schválení administrátorem/)
+    assert.match(privacy, /Smazání celého účtu je na stránce Oblíbené/)
     assert.match(terms, /Odměny za body zůstávají vypnuté/)
+    assert.match(terms, /SMAZAT/)
   })
 })

@@ -108,6 +108,43 @@ function checkEnv() {
   return { keyPresent: Boolean(key), keyShapeOk: keyShape.accepted }
 }
 
+function checkDomainReadiness(offline) {
+  if (offline) {
+    add('NOT TESTED', 'domain-foodgou', 'přeskočeno (--offline)')
+    return
+  }
+  const result = spawnSync('node', ['scripts/check-domain-readiness.mjs'], {
+    cwd: root,
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+    env: process.env,
+  })
+  let body = {}
+  try {
+    body = JSON.parse(String(result.stdout || '{}'))
+  } catch {
+    body = {}
+  }
+  if (body.https?.apex?.ok && body.dns?.apexA?.length) {
+    add(
+      'PASS',
+      'domain-https-dns',
+      `A=${(body.dns.apexA || []).join(',')}; cert do ${body.https.apex.validTo || '?'}`,
+    )
+  } else {
+    add('WARNING', 'domain-https-dns', body.https?.apex?.error || 'DNS/HTTPS foodgou.cz neověřeno')
+  }
+  if (body.resend?.domainVerified) {
+    add('PASS', 'resend-domain', 'foodgou.cz ověřená v Resendu')
+  } else {
+    add(
+      'WARNING',
+      'resend-domain',
+      body.resend?.note || 'foodgou.cz není Verified — https://resend.com/domains',
+    )
+  }
+}
+
 function checkResendApi(envOk) {
   if (!envOk.keyPresent || !envOk.keyShapeOk) {
     add('BLOCKED', 'resend-api', 'přeskočeno — klíč není připravený')
@@ -155,6 +192,7 @@ run('unit-tests', 'npm', ['test'])
 run('lint', 'npm', ['run', 'lint'])
 run('build', 'npm', ['run', 'build'])
 run('catalog-audit', 'npm', ['run', 'audit:catalog'])
+  checkDomainReadiness(offline)
   if (offline) {
     add('NOT TESTED', 'resend-api', 'přeskočeno (--offline) — nevolá Resend API')
   } else if (!envOk.keyPresent || !envOk.keyShapeOk) {

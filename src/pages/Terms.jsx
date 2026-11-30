@@ -46,8 +46,9 @@ export default function Terms() {
 
       <OperatorSlot title="Účet a věk">
         <p>
-          Kdo si smí účet založit, tu není rozhodnuto. Zrušení účtu tlačítkem web neumí. Oblíbené jde
-          odebrat a vlastní recenzi smazat. Výmaz celého účtu se sám nespouští.
+          Kdo si smí účet založit, tu není rozhodnuto. Oblíbené jde odebrat a vlastní recenzi smazat.
+          Přihlášený uživatel může účet smazat na stránce Oblíbené po napsání SMAZAT. Samovolný výmaz
+          bez potvrzení se nespouští. Věkovou hranici a další podmínky doplní provozovatel.
         </p>
       </OperatorSlot>
 

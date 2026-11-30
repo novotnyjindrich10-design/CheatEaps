@@ -37,7 +37,7 @@ Autor projektu chce být provozovatelem a na stránce Podpoř mě uvádí, že j
 
 Právní základ se k žádnému řádku nepřiřazuje. Doby uložení se nevymýšlely.
 
-Výmaz celého účtu tlačítkem není. Databázové tabulky profilu, oblíbených, recenzí a hlášení mají kaskádu při smazání účtu ve přihlašovací službě. Web to sám nespouští a nepředstírá, že žádost o výmaz vyřídil. Stažení všech údajů v jednom souboru není. Kontakt na provozovatele zveřejněný není.
+Výmaz celého účtu je na Oblíbených po napsání `SMAZAT` (API `/api/auth/delete-account`). Databázové tabulky profilu, oblíbených, recenzí a hlášení mají kaskádu při smazání účtu ve přihlašovací službě. Samostatný GDPR formulář mimo tohle tlačítko není. Stažení všech údajů v jednom souboru není. Identita provozovatele (IČO, sídlo) ve `operator.js` stále chybí.
 
 Uživatel po přihlášení vidí oblíbené, vlastní recenzi může upravit nebo smazat a cizí recenzi nahlásit.
 

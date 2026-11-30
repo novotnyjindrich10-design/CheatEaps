@@ -133,9 +133,10 @@ export default function Privacy() {
           <li>Vlastní recenzi upravíš nebo smažeš. Cizí recenzi můžeš nahlásit.</li>
           <li>Stažení všech údajů v jednom souboru aplikace neumí.</li>
           <li>
-            Smazání celého účtu tlačítkem aplikace neumí. Když se účet smaže ve přihlašovací službě,
-            navázaný profil, oblíbené, recenze a hlášení mají v databázi kaskádu. Samo se to z webu
-            nespustí a e-mail žádosti o výmaz tu není.
+            Smazání celého účtu je na stránce Oblíbené po napsání SMAZAT. Účet se zruší v přihlašovací
+            službě; navázaný profil, oblíbené, recenze a hlášení mají v databázi kaskádu. Samostatný
+            formulář žádosti o výmaz mimo tohle tlačítko tu není — obecné uplatnění práv doplní
+            provozovatel.
           </li>
         </ul>
       </section>
