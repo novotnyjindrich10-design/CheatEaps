@@ -90,7 +90,7 @@ const MOBILE_PRIMARY_LINKS = [
 
 const MOBILE_SECONDARY_LINKS = [
   { to: '/pro-podniky', label: 'Pro podniky', Icon: IconStore },
-  { to: '/o-foodgo', label: 'O FoodGo', Icon: IconInfo },
+  { to: '/o-foodgo', label: 'O FoodGou', Icon: IconInfo },
   { to: '/kontakt', label: 'Kontakt', Icon: IconMail },
 ]
 
@@ -209,7 +209,7 @@ export default function Header() {
         <div className="site-header-bar">
           <div className="site-header-inner" ref={rootRef}>
             <span className="header-side-spacer" aria-hidden="true" />
-            <Link to="/" className="brand" onClick={close} aria-label="FOODGO Brno — Domů">
+            <Link to="/" className="brand" onClick={close} aria-label="FOODGOU Brno — Domů">
               <Logo showCity />
             </Link>
 

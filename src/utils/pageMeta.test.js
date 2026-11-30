@@ -7,7 +7,7 @@ describe('metadata stránek', () => {
     const home = metaForPath('/')
     const results = metaForPath('/results')
     assert.notEqual(home.title, results.title)
-    assert.match(home.title, /FoodGo Brno/)
+    assert.match(home.title, /FoodGou Brno/)
     assert.match(home.description, /Brně/i)
     assert.match(home.description, /cen/i)
     assert.ok(home.description.length > 40)

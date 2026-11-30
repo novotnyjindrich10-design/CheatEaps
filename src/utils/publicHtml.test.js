@@ -44,7 +44,7 @@ describe('veřejné HTML', () => {
     assert.match(model.priceLine, /Odhad ceny/)
     assert.doesNotMatch(model.priceLine, /Ověřená cena/)
     const html = renderRestaurantPage(TEMPLATE, place)
-    assert.match(html, /<title>Test &amp; Syn \| FoodGo Brno<\/title>/)
+    assert.match(html, /<title>Test &amp; Syn \| FoodGou Brno<\/title>/)
     assert.match(html, /<h1>Test &amp; Syn<\/h1>/)
     assert.match(html, /Hlavní 1, Brno/)
     assert.match(html, /rel="canonical" href="https:\/\/cheat-eaps\.vercel\.app\/restaurant\/test-podnik"/)

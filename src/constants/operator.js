@@ -1,5 +1,5 @@
 /**
- * Údaje provozovatele. Doplní je živnost, pod kterou se FoodGo má vést.
+ * Údaje provozovatele. Doplní je živnost, pod kterou se FoodGou má vést.
  * Prázdné hodnoty se na webu nesmí nahradit odhadem.
  * Kontaktní e-mail značky je v constants/brand.js (CONTACT_EMAIL).
  *

@@ -73,7 +73,7 @@ function fail(error, status, cookies = [], extra = {}) {
   const message = {
     'not-ready': NOT_READY,
     'auth-required': 'Nejdřív se přihlas.',
-    'restaurant-unknown': 'Tahle restaurace v FoodGo není.',
+    'restaurant-unknown': 'Tahle restaurace v FoodGou není.',
     'review-exists': 'U téhle restaurace už recenzi máš. Můžeš ji upravit.',
     'review-missing': 'Tvoje recenze u téhle restaurace není.',
     'not-owner': 'Upravit a smazat jde jen vlastní recenzi.',
@@ -101,7 +101,7 @@ function knownRestaurant(id, exists) {
   const parsed = parseRestaurantId(id)
   if (!parsed.ok) return parsed
   if (!exists(parsed.id)) {
-    return { ok: false, error: 'restaurant-unknown', message: 'Tahle restaurace v FoodGo není.' }
+    return { ok: false, error: 'restaurant-unknown', message: 'Tahle restaurace v FoodGou není.' }
   }
   return parsed
 }

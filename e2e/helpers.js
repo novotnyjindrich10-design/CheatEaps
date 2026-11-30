@@ -44,7 +44,7 @@ const TINY_PNG = Buffer.from(
 /** Minimální MapLibre styl — E2E nemusí stahovat planet tiles. */
 const MOCK_MAP_STYLE = JSON.stringify({
   version: 8,
-  name: 'FoodGo E2E mock',
+  name: 'FoodGou E2E mock',
   sources: {},
   layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#e8eef2' } }],
 })

@@ -56,7 +56,7 @@ export default function SurpriseMe() {
         </Link>
         <h1>Nevím, co jíst</h1>
         <p className="page-subtitle">
-          Nastav limity a nech FoodGo vybrat náhodný podnik z odpovídajících výsledků. Žádné falešné
+          Nastav limity a nech FoodGou vybrat náhodný podnik z odpovídajících výsledků. Žádné falešné
           údaje.
         </p>
       </div>

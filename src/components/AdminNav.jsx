@@ -10,7 +10,7 @@ const LINKS = [
 
 export default function AdminNav() {
   return (
-    <nav className="admin-nav" aria-label="Administrace FoodGo">
+    <nav className="admin-nav" aria-label="Administrace FoodGou">
       {LINKS.map((link) => (
         <NavLink
           key={link.to}

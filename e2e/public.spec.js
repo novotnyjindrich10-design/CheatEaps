@@ -30,7 +30,7 @@ test.describe('veřejné stránky, desktop 1280', () => {
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto('/')
     await ready(page)
-    await expect(page).toHaveTitle(/FoodGo Brno.*Brně|FoodGo Brno/)
+    await expect(page).toHaveTitle(/FoodGou Brno.*Brně|FoodGou Brno/)
     await expect(page.getByRole('heading', { level: 1, name: 'Najdi jídlo v Brně' })).toBeAttached()
     await expect(page.getByRole('link', { name: 'Prozkoumat nabídku' })).toBeVisible()
     await expect(page.getByRole('heading', { name: /Nejbližší podniky|Objev podniky v Brně/ })).toBeVisible()

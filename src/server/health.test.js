@@ -9,7 +9,7 @@ describe('health', () => {
       SUPABASE_ANON_KEY: 'sb_publishable_test',
       SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_SHOULD_NOT_LEAK',
       RESEND_API_KEY: 're_test',
-      EMAIL_FROM: 'FoodGo <onboarding@resend.dev>',
+      EMAIL_FROM: 'FoodGou <onboarding@resend.dev>',
       INQUIRY_TO_EMAIL: 'foodgocz@gmail.com',
       PAYMENT_SECRET: 'comgate-secret',
       PAYMENTS_LIVE: 'false',

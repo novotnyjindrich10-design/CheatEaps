@@ -18,7 +18,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [pending, setPending] = useState(false)
   const signup = mode === 'signup'
   const recover = !signup && params.get('obnova') === '1'
-  const contactMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('FOODGO — problém s registrací')}`
+  const contactMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('FOODGOU — problém s registrací')}`
 
   useEffect(() => {
     if (!session.ready || !session.authenticated || recover) return

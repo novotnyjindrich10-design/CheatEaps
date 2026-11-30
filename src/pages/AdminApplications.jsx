@@ -121,7 +121,7 @@ export default function AdminApplications() {
     <main className="page admin-page">
       <h1 className="section-title">Žádosti o podniky</h1>
       <p className="section-desc">
-        Přihlášen jako {me.email}. Schválení zveřejní podnik v katalogu FoodGo.
+        Přihlášen jako {me.email}. Schválení zveřejní podnik v katalogu FoodGou.
       </p>
       <AdminNav />
 

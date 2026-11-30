@@ -1,11 +1,11 @@
 /**
- * FOODGO značkové logo — graffiti artwork (čepice + FOODGO + příbor + BRNO).
+ * FOODGOU značkové logo — graffiti artwork (čepice + FOODGOU + příbor + BRNO).
  * Velikost řídí CSS (.brand / .footer-logo); zachovává poměr stran.
  */
-const LOGO_WEBP = '/brand/foodgo-logo.webp'
-const LOGO_PNG = '/brand/foodgo-logo.png'
+const LOGO_WEBP = '/brand/foodgou-logo.webp'
+const LOGO_PNG = '/brand/foodgou-logo.png'
 /** Intrinsic ratio after transparent trim */
-export const LOGO_RATIO = 629 / 257
+export const LOGO_RATIO = 629 / 338
 
 export default function Logo({
   showCity = true,
@@ -19,8 +19,8 @@ export default function Logo({
       <img
         src={LOGO_PNG}
         width={629}
-        height={257}
-        alt=""
+        height={338}
+        alt="FOODGOU Brno"
         decoding="async"
         draggable={false}
       />

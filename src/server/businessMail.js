@@ -18,7 +18,7 @@ export function buildApprovalEmail({ businessName, placeUrl, ownerEmail }) {
   const to = String(ownerEmail ?? '').trim()
   const bodyLines = [
     'Dobrý den,',
-    `máme radost — podnik „${name}“ je teď zveřejněný na FoodGo Brno.`,
+    `máme radost — podnik „${name}“ je teď zveřejněný na FoodGou Brno.`,
     'Lidé, kteří u nás hledají, kde se dobře najíst, ho můžou najít ve výsledcích a na stránce podniku.',
   ]
   if (url) {
@@ -27,16 +27,16 @@ export function buildApprovalEmail({ businessName, placeUrl, ownerEmail }) {
   bodyLines.push(
     `Když budete chtít cokoli upravit (popis, fotku, údaje), napište nám na ${CONTACT_EMAIL}.`,
     'Děkujeme, že jste s námi.',
-    'Tým FoodGo Brno',
+    'Tým FoodGou Brno',
   )
   const letter = wrapFoodGoEmail({
-    title: 'Váš podnik je nyní na FoodGo',
+    title: 'Váš podnik je nyní na FoodGou',
     preheader: 'Profil je zveřejněný v katalogu',
     bodyLines,
   })
   return {
     to,
-    subject: 'Váš podnik je nyní na FoodGo!',
+    subject: 'Váš podnik je nyní na FoodGou!',
     text: letter.text,
     html: letter.html,
   }

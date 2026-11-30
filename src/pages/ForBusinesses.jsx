@@ -35,7 +35,7 @@ export default function ForBusinesses() {
         <p className="biz-kicker">Pro podniky · Brno</p>
         <h1>Buďte vidět, když lidé hledají, kde se najíst</h1>
         <p className="biz-lead">
-          FoodGo je katalog restaurací, kaváren a rychlého občerstvení v Brně. Návštěvníci hledají podle
+          FoodGou je katalog restaurací, kaváren a rychlého občerstvení v Brně. Návštěvníci hledají podle
           chuti, ceny a vzdálenosti. Placené zvýraznění ukáže podnik ve zvláštním bloku s označením
           Sponzorováno.
         </p>

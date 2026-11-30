@@ -1,5 +1,5 @@
 /**
- * Profesionální české e-mailové šablony FoodGo (HTML + plain text).
+ * Profesionální české e-mailové šablony FoodGou (HTML + plain text).
  * HTML escapuje vstup. Neodesílá samo — volá je server po kontrole env.
  */
 import { BRAND_CITY, BRAND_MARK, CONTACT_EMAIL } from '../constants/brand.js'
@@ -41,9 +41,9 @@ ${safePre ? `<div style="display:none;max-height:0;overflow:hidden">${safePre}</
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f5;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8e4">
-<tr><td style="background:#0f7a4c;padding:18px 24px">
+<tr><td style="background:#27AE00;padding:18px 24px">
 <p style="margin:0;font-size:22px;font-weight:800;letter-spacing:0.12em;color:#ffffff">${escapeEmailHtml(BRAND_MARK)}</p>
-<p style="margin:4px 0 0;font-size:13px;font-weight:600;color:rgba(255,255,255,0.88)">${escapeEmailHtml(BRAND_CITY)}</p>
+<p style="margin:4px 0 0;font-size:13px;font-weight:600;color:rgba(255,255,255,0.95)">${escapeEmailHtml(BRAND_CITY)}</p>
 </td></tr>
 <tr><td style="padding:24px">
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#0f2a1c">${safeTitle}</h1>
@@ -69,7 +69,7 @@ export function inquiryRestaurantEmail({ reference, businessName, planName, serv
     preheader: 'Nic se nezaplatilo. Reklama se nezapnula.',
     bodyLines: [
       'Dobrý den,',
-      'přijali jsme nezávaznou poptávku placené propagace na FoodGo Brno.',
+      'přijali jsme nezávaznou poptávku placené propagace na FoodGou Brno.',
       reference ? `Číslo poptávky: ${reference}` : 'Číslo poptávky se doplní, až bude evidence zapnutá.',
       `Podnik: ${businessName || 'neuveden'}`,
       `Balíček: ${planName || 'neuveden'}`,
@@ -107,7 +107,7 @@ export function paymentVerifiedEmail({ reference, businessName, amountLabel }) {
 export function promotionActivatedEmail({ businessName, planName, startsAt, endsAt }) {
   return wrapFoodGoEmail({
     title: 'Propagace je aktivní',
-    preheader: 'Zvýraznění běží v katalogu FoodGo',
+    preheader: 'Zvýraznění běží v katalogu FoodGou',
     bodyLines: [
       'Dobrý den,',
       `propagace podniku ${businessName || ''} (${planName || ''}) je zapnutá.`,
@@ -137,8 +137,8 @@ export function businessApplicationEmail({ kind, businessName, reference }) {
     bodyLines: [
       'Dobrý den,',
       isOwner
-        ? 'přijali jsme žádost o správu profilu podniku v katalogu FoodGo.'
-        : 'přijali jsme žádost o přidání podniku do katalogu FoodGo.',
+        ? 'přijali jsme žádost o správu profilu podniku v katalogu FoodGou.'
+        : 'přijali jsme žádost o přidání podniku do katalogu FoodGou.',
       `Podnik: ${businessName || 'neuveden'}`,
       reference ? `Evidence: ${reference}` : '',
       'Změna v katalogu nastane až po kontrole. Tento e-mail sám nic v katalogu nemění.',

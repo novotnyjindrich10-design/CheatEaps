@@ -38,7 +38,7 @@ async function notifyOperatorNewReport(report, env, fetchImpl = fetch) {
         from,
         to: [to],
         reply_to: CONTACT_EMAIL,
-        subject: 'FOODGO — nové hlášení údaje',
+        subject: 'FOODGOU — nové hlášení údaje',
         text: letter.text,
         html: letter.html,
       }),

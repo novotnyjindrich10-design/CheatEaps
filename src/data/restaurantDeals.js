@@ -40,13 +40,13 @@ const BAGETERIE = [
 const CHECKED_AT = '2026-11-04'
 
 /**
- * Zdroj u stálých nabídek neuvádí konec. FoodGo je drží aktivní jen do data
+ * Zdroj u stálých nabídek neuvádí konec. FoodGou je drží aktivní jen do data
  * další kontroly — není to datum konce akce u restaurace.
  */
 const RECHECK_UNTIL = '2026-12-04'
 
 const RECHECK_NOTE =
-  'Oficiální stránka ISIC neuvádí datum začátku ani konce. FoodGo nabídku znovu ověří nejpozději k datu konce zobrazení v katalogu.'
+  'Oficiální stránka ISIC neuvádí datum začátku ani konce. FoodGou nabídku znovu ověří nejpozději k datu konce zobrazení v katalogu.'
 
 /** @type {const} */
 const OFFERS = [
@@ -71,7 +71,7 @@ const OFFERS = [
     conditions: [
       'Platný průkaz ISIC a ALIVE.',
       'Platí v restauracích KFC po celé ČR.',
-      'Lze využít i online přes Objednej & Vyzvedni (kód až po přihlášení v FoodGo).',
+      'Lze využít i online přes Objednej & Vyzvedni (kód až po přihlášení v FoodGou).',
       RECHECK_NOTE,
     ],
     restaurantIds: KFC,

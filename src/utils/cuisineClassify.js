@@ -1,5 +1,5 @@
 /**
- * Bezpečná klasifikace OSM cuisine / amenity → kategorie FoodGo.
+ * Bezpečná klasifikace OSM cuisine / amenity → kategorie FoodGou.
  * Tokeny se berou po středníku (OSM oddělovač), ne jako volný substring
  * (dříve `/tea/` chybně trefilo `steak_house`).
  */

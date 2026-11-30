@@ -207,17 +207,17 @@ export default function Results() {
   useEffect(() => {
     const label = categoryMeta?.label
     const title = label
-      ? `${label} v Brně | FoodGo Brno`
+      ? `${label} v Brně | FoodGou Brno`
       : filters.openNowOnly
-        ? 'Právě otevřené podniky v Brně | FoodGo Brno'
+        ? 'Právě otevřené podniky v Brně | FoodGou Brno'
         : filters.maxBudget
-          ? `Jídlo do ${filters.maxBudget} Kč v Brně | FoodGo Brno`
+          ? `Jídlo do ${filters.maxBudget} Kč v Brně | FoodGou Brno`
           : viewMode === 'map'
-            ? 'Mapa restaurací v Brně | FoodGo Brno'
-            : 'Restaurace a kavárny v Brně | FoodGo Brno'
+            ? 'Mapa restaurací v Brně | FoodGou Brno'
+            : 'Restaurace a kavárny v Brně | FoodGou Brno'
     const description = label
-      ? `${label} v Brně: podniky z katalogu FoodGo. Filtruj podle ověřené ceny a vzdálenosti.`
-      : 'Najdi restauraci, kavárnu nebo bistro v Brně. FoodGo odděluje ověřené ceny od odhadů.'
+      ? `${label} v Brně: podniky z katalogu FoodGou. Filtruj podle ověřené ceny a vzdálenosti.`
+      : 'Najdi restauraci, kavárnu nebo bistro v Brně. FoodGou odděluje ověřené ceny od odhadů.'
     applyPageMeta({
       title,
       description: description.slice(0, 180),
@@ -255,7 +255,7 @@ export default function Results() {
           </Link>
           <h1>Slevy zatím nejsou ve veřejné verzi</h1>
           <p className="page-subtitle">
-            FoodGo teď spouštíme jako bezplatný katalog. Ověřené členské slevy doplníme později —
+            FoodGou teď spouštíme jako bezplatný katalog. Ověřené členské slevy doplníme později —
             zatím hledej podle kuchyně, rozpočtu a vzdálenosti.
           </p>
           <Link to="/results" className="btn btn-primary">
@@ -343,7 +343,7 @@ export default function Results() {
         </p>
         {dealsGate && session.authenticated ? (
           <p className="location-bar-caption">
-            Prohlížení je zdarma, body se neodečítají. Přihlášení do FoodGo nenahrazuje platný průkaz
+            Prohlížení je zdarma, body se neodečítají. Přihlášení do FoodGou nenahrazuje platný průkaz
             ISIC.
           </p>
         ) : null}

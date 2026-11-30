@@ -41,14 +41,14 @@ export function authGateCopy(nextPath) {
     return {
       headline: 'Přihlas se a objev dostupné slevy',
       lead:
-        'Prohlížení ověřených ISIC nabídek v FoodGo je zdarma. Neodečítáme body a nejde o vlastní vouchery FoodGo.',
+        'Prohlížení ověřených ISIC nabídek v FoodGou je zdarma. Neodečítáme body a nejde o vlastní vouchery FoodGou.',
       note:
-        'Přihlášení do FoodGo nenahrazuje platný průkaz ISIC. Podmínky a uplatnění určuje poskytovatel nabídky.',
+        'Přihlášení do FoodGou nenahrazuje platný průkaz ISIC. Podmínky a uplatnění určuje poskytovatel nabídky.',
     }
   }
   return {
     headline: null,
-    lead: 'Účet FoodGo odemkne kód a postup uplatnění. Restaurace kvůli tomu svůj ceník nemění.',
+    lead: 'Účet FoodGou odemkne kód a postup uplatnění. Restaurace kvůli tomu svůj ceník nemění.',
     note: null,
   }
 }

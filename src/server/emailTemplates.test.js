@@ -22,7 +22,7 @@ describe('emailTemplates', () => {
     assert.doesNotMatch(letter.html, /<img src=x/)
     assert.match(letter.html, /&lt;img src=x/)
     assert.match(letter.text, /Poptávka propagace je přijatá/)
-    assert.match(letter.html, /FoodGo Brno/)
+    assert.match(letter.html, /FoodGou Brno/)
   })
 
   it('platba a aktivace neslibují falešnou úhradu bez dat', () => {

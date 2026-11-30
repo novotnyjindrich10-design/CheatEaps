@@ -49,7 +49,7 @@ function NotFound() {
   return (
     <main className="page">
       <h1 className="section-title">Stránka nenalezena</h1>
-      <p className="section-desc">Tahle adresa v FoodGo není.</p>
+      <p className="section-desc">Tahle adresa v FoodGou není.</p>
       <Link to="/" className="btn btn-primary">
         Zpět na úvod
       </Link>
@@ -128,7 +128,7 @@ function App() {
               {' · '}
               <Link to="/pro-podniky">Pro podniky</Link>
               {' · '}
-              <Link to="/o-foodgo">O FoodGo</Link>
+              <Link to="/o-foodgo">O FoodGou</Link>
               {' · '}
               <Link to="/kontakt">Kontakt</Link>
               {' · '}

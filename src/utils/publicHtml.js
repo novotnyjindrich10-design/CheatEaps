@@ -35,15 +35,15 @@ const PUBLIC_COPY = {
   '/pro-podniky': {
     heading: 'Buďte vidět, když lidé hledají, kde se najíst',
     paragraphs: [
-      'FoodGo je katalog restaurací v Brně. Placené zvýraznění nese označení Sponzorováno.',
+      'FoodGou je katalog restaurací v Brně. Placené zvýraznění nese označení Sponzorováno.',
       'Balíčky propagace Start, Plus a Premium. Online platba není zapnutá, jde poslat nezávaznou poptávku.',
     ],
   },
   '/podpor-me': {
     heading: 'Podpoř mě',
     paragraphs: [
-      'Ahoj! Jsem tvůrce FoodGo Brno.',
-      'FoodGo je studentský projekt: katalog, ve kterém v Brně najdeš podnik podle chuti, ceny a vzdálenosti.',
+      'Ahoj! Jsem tvůrce FoodGou Brno.',
+      'FoodGou je studentský projekt: katalog, ve kterém v Brně najdeš podnik podle chuti, ceny a vzdálenosti.',
     ],
   },
   '/ochrana-osobnich-udaju': {
@@ -59,9 +59,9 @@ const PUBLIC_COPY = {
     ],
   },
   '/o-foodgo': {
-    heading: 'O FoodGo',
+    heading: 'O FoodGou',
     paragraphs: [
-      'FoodGo Brno je katalog podniků s jídlem. Hledáš podle chuti, rozpočtu a vzdálenosti.',
+      'FoodGou Brno je katalog podniků s jídlem. Hledáš podle chuti, rozpočtu a vzdálenosti.',
     ],
   },
   '/kontakt': {
@@ -71,7 +71,7 @@ const PUBLIC_COPY = {
   '/cookies': {
     heading: 'Informace o cookies a úložišti',
     paragraphs: [
-      'FoodGo nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v prohlížeči.',
+      'FoodGou nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v prohlížeči.',
     ],
   },
   '/reklamni-zvyrazneni': {
@@ -123,7 +123,7 @@ export function restaurantPageModel(place, origin = CANONICAL_ORIGIN) {
     description,
     path,
     canonical: `${origin}${path}`,
-    title: `${name} | FoodGo Brno`,
+    title: `${name} | FoodGou Brno`,
     website: officialWebsiteOf(place),
   }
 }
@@ -159,7 +159,7 @@ function websiteJsonLd(origin) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'FoodGo Brno',
+    name: 'FoodGou Brno',
     url: `${origin}/`,
     inLanguage: 'cs',
     description:

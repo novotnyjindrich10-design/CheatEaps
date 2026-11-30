@@ -109,7 +109,7 @@ export default function DealDetail() {
       <h1>{live.title || live.headline}</h1>
       {live.description ? <p className="page-subtitle">{live.description}</p> : null}
       <p className="location-bar-caption">
-        Prohlížení této nabídky je v FoodGo zdarma. Body se neodečítají. Přihlášení do FoodGo
+        Prohlížení této nabídky je v FoodGou zdarma. Body se neodečítají. Přihlášení do FoodGou
         nenahrazuje průkaz ISIC.
       </p>
       {live.salePrice != null ? (
@@ -132,7 +132,7 @@ export default function DealDetail() {
       <section className="deal-panel">
         {live.studentOnly ? (
           <p className="deal-isic-required">
-            <strong>Vyžaduje platný průkaz ISIC.</strong> Přihlášení do FoodGo ho nenahrazuje.
+            <strong>Vyžaduje platný průkaz ISIC.</strong> Přihlášení do FoodGou ho nenahrazuje.
           </p>
         ) : null}
         {live.requiresLoyaltyApp ? <p>Vyžaduje externí věrnostní aplikaci restaurace.</p> : null}

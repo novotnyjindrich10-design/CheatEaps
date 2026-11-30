@@ -28,7 +28,7 @@ test.describe('mobilní navigace 390', () => {
     await expect(menu.getByRole('link', { name: 'Mapa' })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'Oblíbené' })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'Profil' })).toBeVisible()
-    await expect(menu.getByRole('link', { name: 'O FoodGo' })).toBeVisible()
+    await expect(menu.getByRole('link', { name: 'O FoodGou' })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'Kontakt' })).toBeVisible()
 
     const firstLink = menu.getByRole('link').first()

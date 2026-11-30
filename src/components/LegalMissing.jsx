@@ -27,7 +27,7 @@ export default function LegalMissing() {
         uživatele, musí je dodat provozovatel a nechat text zkontrolovat.
       </p>
       <p>
-        Provozní kontakt značky FoodGo je{' '}
+        Provozní kontakt značky FoodGou je{' '}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         {operatorReady
           ? '. Identita provozovatele v konfiguraci je doplněná.'

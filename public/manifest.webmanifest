@@ -1,12 +1,12 @@
 {
-  "name": "FOODGO Brno",
-  "short_name": "FOODGO",
+  "name": "FOODGOU Brno",
+  "short_name": "FOODGOU",
   "description": "Kde se najíst v Brně podle chuti, rozpočtu a vzdálenosti.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fff8f3",
-  "theme_color": "#0f7a4c",
+  "theme_color": "#27AE00",
   "lang": "cs",
   "icons": [
     {

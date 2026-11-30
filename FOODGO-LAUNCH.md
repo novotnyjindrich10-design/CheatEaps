@@ -1,4 +1,4 @@
-# FoodGo 1.0 — Launch příručka
+# FoodGou 1.0 — Launch příručka
 
 Větev: `foodgo-launch-preview`  
 Preview: https://cheat-eaps-git-foodgo-launch-preview-jindrichcompany.vercel.app  

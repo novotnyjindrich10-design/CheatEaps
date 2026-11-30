@@ -6,8 +6,8 @@ import OperatorSlot from '../components/OperatorSlot'
 const PAGES = {
   about: {
     kicker: 'O projektu',
-    title: 'O FoodGo',
-    lead: 'FoodGo Brno je katalog podniků s jídlem. Hledáš podle chuti, rozpočtu a vzdálenosti. Ověřené údaje oddělujeme od odhadů.',
+    title: 'O FoodGou',
+    lead: 'FoodGou Brno je katalog podniků s jídlem. Hledáš podle chuti, rozpočtu a vzdálenosti. Ověřené údaje oddělujeme od odhadů.',
   },
   contact: {
     kicker: 'Kontakt',
@@ -17,7 +17,7 @@ const PAGES = {
   cookies: {
     kicker: 'Cookies',
     title: 'Informace o cookies a úložišti',
-    lead: 'FoodGo nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v tvém prohlížeči.',
+    lead: 'FoodGou nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v tvém prohlížeči.',
   },
   ads: {
     kicker: 'Reklama',
@@ -39,7 +39,7 @@ export default function SiteInfo({ kind = 'about' }) {
       {kind === 'about' ? (
         <>
           <section className="biz-section" aria-labelledby="about-what">
-            <h2 id="about-what">Co FoodGo umí</h2>
+            <h2 id="about-what">Co FoodGou umí</h2>
             <ul>
               <li>Katalog stovek podniků v Brně s filtry a mapou.</li>
               <li>Oddělení ověřených cen od odhadů, kde to data dovolí.</li>
@@ -48,7 +48,7 @@ export default function SiteInfo({ kind = 'about' }) {
             </ul>
           </section>
           <section className="biz-section" aria-labelledby="about-not">
-            <h2 id="about-not">Co FoodGo neslibuje</h2>
+            <h2 id="about-not">Co FoodGou neslibuje</h2>
             <ul>
               <li>Neslibujeme počet zákazníků ani návratnost reklamy.</li>
               <li>Nejsme rozvozová služba ani rezervace stolů.</li>

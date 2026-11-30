@@ -2,85 +2,85 @@ import { BRAND_CITY as BRAND } from '../constants/brand.js'
 
 const PAGES = {
   '/': {
-    title: 'FoodGo Brno — kde se najíst v Brně podle chuti a rozpočtu',
+    title: 'FoodGou Brno — kde se najíst v Brně podle chuti a rozpočtu',
     description:
       'Kde se najíst v Brně: katalog restaurací, kaváren a rychlého občerstvení. Filtruj podle kategorie, ověřené ceny, vzdálenosti a studentských slev.',
   },
   '/results': {
-    title: 'Restaurace a kavárny v Brně | FoodGo Brno',
+    title: 'Restaurace a kavárny v Brně | FoodGou Brno',
     description:
       'Najdi restauraci, kavárnu nebo bistro v Brně podle kategorie, ověřené ceny a vzdálenosti. Levné jídlo oddělujeme od odhadů.',
   },
   '/oblibene': {
-    title: 'Oblíbené | FoodGo Brno',
-    description: 'Restaurace uložené v prohlížeči nebo k účtu FoodGo.',
+    title: 'Oblíbené | FoodGou Brno',
+    description: 'Restaurace uložené v prohlížeči nebo k účtu FoodGou.',
     robots: 'noindex, nofollow',
   },
   '/nevim-co-jist': {
-    title: 'Nevím, co jíst | FoodGo Brno',
+    title: 'Nevím, co jíst | FoodGou Brno',
     description: 'Náhodný tip na restauraci v Brně podle ceny, kategorie a vzdálenosti.',
   },
   '/porovnani': {
-    title: 'Porovnání podniků | FoodGo Brno',
-    description: 'Porovnání až tří podniků z katalogu FoodGo podle ceny, lokality a doložené nabídky.',
+    title: 'Porovnání podniků | FoodGou Brno',
+    description: 'Porovnání až tří podniků z katalogu FoodGou podle ceny, lokality a doložené nabídky.',
     robots: 'noindex',
   },
   '/odmeny': {
-    title: 'Slevy a body | FoodGo Brno',
-    description: 'Slevy nalezené u oficiálních zdrojů a stav věrnostních bodů FoodGo.',
+    title: 'Slevy a body | FoodGou Brno',
+    description: 'Slevy nalezené u oficiálních zdrojů a stav věrnostních bodů FoodGou.',
     robots: 'noindex, nofollow',
   },
   '/pro-podniky': {
-    title: 'Pro podniky v Brně | FoodGo Brno',
+    title: 'Pro podniky v Brně | FoodGou Brno',
     description:
-      'Nezávazná poptávka propagace Start, Plus a Premium v katalogu FoodGo Brno. Hledání pro návštěvníky zůstává zdarma.',
+      'Nezávazná poptávka propagace Start, Plus a Premium v katalogu FoodGou Brno. Hledání pro návštěvníky zůstává zdarma.',
   },
   '/pro-podniky/ucet': {
-    title: 'Správa podniku | FoodGo Brno',
+    title: 'Správa podniku | FoodGou Brno',
     description: 'Žádost o správu profilu a stav vlastní poptávky propagace.',
     robots: 'noindex, nofollow',
   },
   '/podpor-me': {
-    title: 'Podpoř FoodGo Brno',
-    description: 'Dobrovolná podpora katalogu FoodGo Brno.',
+    title: 'Podpoř FoodGou Brno',
+    description: 'Dobrovolná podpora katalogu FoodGou Brno.',
   },
   '/ochrana-osobnich-udaju': {
-    title: 'Ochrana osobních údajů | FoodGo Brno',
-    description: 'Jak FoodGo Brno pracuje s účtem, recenzemi a polohou v prohlížeči.',
+    title: 'Ochrana osobních údajů | FoodGou Brno',
+    description: 'Jak FoodGou Brno pracuje s účtem, recenzemi a polohou v prohlížeči.',
   },
   '/obchodni-podminky': {
-    title: 'Obchodní podmínky | FoodGo Brno',
-    description: 'Podmínky používání katalogu FoodGo Brno. Text není právní posudek.',
+    title: 'Obchodní podmínky | FoodGou Brno',
+    description: 'Podmínky používání katalogu FoodGou Brno. Text není právní posudek.',
   },
   '/o-foodgo': {
-    title: 'O FoodGo | FoodGo Brno',
-    description: 'Co je FoodGo Brno: katalog jídla v Brně podle chuti, ceny a vzdálenosti.',
+    title: 'O FoodGou | FoodGou Brno',
+    description: 'Co je FoodGou Brno: katalog jídla v Brně podle chuti, ceny a vzdálenosti.',
   },
   '/kontakt': {
-    title: 'Kontakt | FoodGo Brno',
-    description: 'Kontakt na FoodGo Brno a údaje provozovatele po jejich doplnění.',
+    title: 'Kontakt | FoodGou Brno',
+    description: 'Kontakt na FoodGou Brno a údaje provozovatele po jejich doplnění.',
   },
   '/cookies': {
-    title: 'Cookies | FoodGo Brno',
-    description: 'Jak FoodGo Brno používá cookies a úložiště prohlížeče. Bez reklamních skriptů třetích stran.',
+    title: 'Cookies | FoodGou Brno',
+    description: 'Jak FoodGou Brno používá cookies a úložiště prohlížeče. Bez reklamních skriptů třetích stran.',
   },
   '/reklamni-zvyrazneni': {
-    title: 'Reklamní zvýraznění | FoodGo Brno',
-    description: 'Jak funguje placené označení Sponzorováno v katalogu FoodGo Brno.',
+    title: 'Reklamní zvýraznění | FoodGou Brno',
+    description: 'Jak funguje placené označení Sponzorováno v katalogu FoodGou Brno.',
   },
   '/prihlaseni': {
-    title: 'Přihlášení | FoodGo Brno',
-    description: 'Přihlášení k účtu FoodGo.',
+    title: 'Přihlášení | FoodGou Brno',
+    description: 'Přihlášení k účtu FoodGou.',
     robots: 'noindex',
   },
   '/registrace': {
-    title: 'Registrace | FoodGo Brno',
-    description: 'Založení účtu FoodGo.',
+    title: 'Registrace | FoodGou Brno',
+    description: 'Založení účtu FoodGou.',
     robots: 'noindex',
   },
   '/nove-heslo': {
-    title: 'Nové heslo | FoodGo Brno',
-    description: 'Nastavení nového hesla k účtu FoodGo.',
+    title: 'Nové heslo | FoodGou Brno',
+    description: 'Nastavení nového hesla k účtu FoodGou.',
     robots: 'noindex',
   },
 }
@@ -90,7 +90,7 @@ export function metaForPath(pathname) {
   if (path.startsWith('/nabidka/')) {
     return {
       title: `Nabídka | ${BRAND}`,
-      description: 'Detail slevy FoodGo. Kód je až po přihlášení.',
+      description: 'Detail slevy FoodGou. Kód je až po přihlášení.',
       path,
       robots: 'noindex, nofollow',
     }
@@ -98,7 +98,7 @@ export function metaForPath(pathname) {
   if (path.startsWith('/admin')) {
     return {
       title: `Administrace | ${BRAND}`,
-      description: 'Interní správa FoodGo.',
+      description: 'Interní správa FoodGou.',
       path,
       robots: 'noindex, nofollow',
     }
@@ -106,7 +106,7 @@ export function metaForPath(pathname) {
   if (path.startsWith('/restaurant/')) {
     return {
       title: `Podnik | ${BRAND}`,
-      description: 'Detail podniku v katalogu FoodGo Brno.',
+      description: 'Detail podniku v katalogu FoodGou Brno.',
       path,
       robots: '',
     }
@@ -115,7 +115,7 @@ export function metaForPath(pathname) {
   if (!known) {
     return {
       title: `Stránka nenalezena | ${BRAND}`,
-      description: 'Tahle adresa v FoodGo není.',
+      description: 'Tahle adresa v FoodGou není.',
       path,
       robots: 'noindex',
     }

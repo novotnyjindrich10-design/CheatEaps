@@ -287,7 +287,7 @@ export function reviewOrder(input) {
     : 'Roční úspora se u měsíční platby neuplatňuje.'
 
   const lines = [
-    'Nezávazná poptávka placené propagace na FoodGo Brno',
+    'Nezávazná poptávka placené propagace na FoodGou Brno',
     `Podnik: ${input.businessName.trim()}`,
     `Kontakt: ${input.contactName.trim()}`,
     `E-mail: ${input.email.trim()}`,

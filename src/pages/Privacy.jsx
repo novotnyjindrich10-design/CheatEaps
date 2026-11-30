@@ -66,7 +66,7 @@ export default function Privacy() {
         </ul>
         <h3>Poloha</h3>
         <p>
-          Souřadnice pro vzdálenost zůstávají jen v tomto prohlížeči. Na server FoodGo se neposílají.
+          Souřadnice pro vzdálenost zůstávají jen v tomto prohlížeči. Na server FoodGou se neposílají.
           Vzdálenost v katalogu se počítá v prohlížeči. Vypnutím polohy se záznam smaže.
         </p>
         <h3>Věrnostní body</h3>
@@ -89,10 +89,10 @@ export default function Privacy() {
           <li>Účet, profil, oblíbené, recenze, hlášení a žádosti podniků jdou do databáze nastavené na serveru.</li>
           <li>E-mail se odesílá přes Resend, jen když je odesílání zapnuté.</li>
           <li>Stránky běží na Vercel.</li>
-          <li>Písmo Plus Jakarta Sans a Fraunces je uložené u FoodGo. Prohlížeč ho nenačítá z cizího serveru. Analytický ani reklamní skript v aplikaci není.</li>
+          <li>Písmo Plus Jakarta Sans a Fraunces je uložené u FoodGou. Prohlížeč ho nenačítá z cizího serveru. Analytický ani reklamní skript v aplikaci není.</li>
           <li>
             Podklad mapy se načítá z mapové služby (OpenFreeMap, nebo z vlastní šablony dlaždic, pokud je nastavená).
-            Souřadnice podniků zůstávají u FoodGo.
+            Souřadnice podniků zůstávají u FoodGou.
           </li>
         </ul>
       </section>

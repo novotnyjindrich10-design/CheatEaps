@@ -109,7 +109,7 @@ export function buildGatewayPayment(order, env = process.env) {
     return { ok: false, enabled: false, paid: false, error: 'missing-reference' }
   }
   const price = Math.round(amountCzk * 100)
-  const label = String(order?.planName || order?.planId || 'FoodGo').slice(0, 16)
+  const label = String(order?.planName || order?.planId || 'FoodGou').slice(0, 16)
   return {
     ok: true,
     enabled: true,

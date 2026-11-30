@@ -114,7 +114,7 @@ export default function Favorites() {
         <h1>Oblíbené</h1>
         <p className="page-subtitle">
           {source === 'account'
-            ? 'Restaurace uložené k účtu FoodGo.'
+            ? 'Restaurace uložené k účtu FoodGou.'
             : 'Restaurace uložené v tomto prohlížeči. Po přihlášení je můžeš synchronizovat s účtem.'}
         </p>
       </div>
@@ -129,7 +129,7 @@ export default function Favorites() {
           </button>
           <form className="account-delete" onSubmit={deleteAccount}>
             <p className="section-desc">
-              Smazání účtu zruší přihlášení a účet ve FoodGo. Katalog podniků se tím nemění.
+              Smazání účtu zruší přihlášení a účet ve FoodGou. Katalog podniků se tím nemění.
             </p>
             <label>
               Pro potvrzení napiš SMAZAT

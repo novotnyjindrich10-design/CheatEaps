@@ -13,7 +13,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     if (typeof console !== 'undefined' && console.error) {
-      console.error('FoodGo ErrorBoundary', error, info?.componentStack)
+      console.error('FoodGou ErrorBoundary', error, info?.componentStack)
     }
   }
 

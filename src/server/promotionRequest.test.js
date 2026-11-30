@@ -23,7 +23,7 @@ const now = 1_700_000_000_000
 const env = {
   RESEND_API_KEY: 'test-key',
   INQUIRY_TO_EMAIL: 'owner@example.com',
-  EMAIL_FROM: 'FoodGo <onboarding@resend.dev>',
+  EMAIL_FROM: 'FoodGou <onboarding@resend.dev>',
 }
 
 function payload(overrides = {}) {

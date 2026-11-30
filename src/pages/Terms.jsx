@@ -33,7 +33,7 @@ export default function Terms() {
         <h2>Co web dnes dělá</h2>
         <p>Tenhle odstavec jen popisuje současné chování aplikace. Není to smluvní slib.</p>
         <ul>
-          <li>FoodGo ukazuje podniky s jídlem v Brně a umí je filtrovat.</li>
+          <li>FoodGou ukazuje podniky s jídlem v Brně a umí je filtrovat.</li>
           <li>Cena, web a další údaje jsou jen tam, kde je k nim zdroj. Chybějící údaj se nedoplňuje odhadem jako fakt.</li>
           <li>Účet slouží k oblíbeným, recenzím a k detailu slev, které už v katalogu jsou.</li>
           <li>Recenze je vidět ostatním až po schválení administrátorem. Vlastní recenzi můžeš smazat, cizí nahlásit.</li>
@@ -56,11 +56,11 @@ export default function Terms() {
         <ul>
           <li>Ověřená cena má zdroj v menu. Odhad je označený jako odhad a do limitu rozpočtu se nepočítá.</li>
           <li>Otevírací doba a telefon, pokud jsou, pocházejí z mapových dat. Web z nich neodvozuje, jestli je podnik otevřený.</li>
-          <li>Slevy třetích stran, včetně ISIC, nejsou voucher FoodGo. Podmínky určuje jejich poskytovatel. Přihlášení nenahrazuje průkaz.</li>
+          <li>Slevy třetích stran, včetně ISIC, nejsou voucher FoodGou. Podmínky určuje jejich poskytovatel. Přihlášení nenahrazuje průkaz.</li>
         </ul>
       </section>
 
-      <OperatorSlot title="Za co FoodGo neodpovídá">
+      <OperatorSlot title="Za co FoodGou neodpovídá">
         <p>
           Rozsah odpovědnosti za jídelní lístek, provoz restaurace a nabídky třetích stran tu není.
           Doplní ho provozovatel.

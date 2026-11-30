@@ -1,4 +1,4 @@
-# FOODGO 1.0 — postup vydání
+# FOODGOU 1.0 — postup vydání
 
 Jediný hlavní návod. Větev: `foodgo-launch-preview`.  
 **Kód Preview je připravený k ručnímu vydání.** Tahle větev se nemerguje do `main`, ostré platby zůstávají vypnuté a produkční databáze se z tohohle kroku nemění.
@@ -27,7 +27,7 @@ Tajné hodnoty sem nepatří.
 | Kontrola | Výsledek |
 | --- | --- |
 | Větev / alias | `foodgo-launch-preview` → `https://cheat-eaps-git-foodgo-launch-preview-jindrichcompany.vercel.app` |
-| Značka | FOODGO (logo SVG, favicon, PWA, e-mailové šablony) |
+| Značka | FOODGOU (logo SVG, favicon, PWA, e-mailové šablony) |
 | Supabase Preview | `jnyxjyyvzxriuyvyiuxe` (foodgo-preview) |
 | Kontakt | `foodgocz@gmail.com` (mailto + Reply-To; ne odesílací doména) |
 | Resend | Preview `RESEND_API_KEY` + `EMAIL_FROM` + `INQUIRY_TO_EMAIL` → `emailConfigured` vyžaduje všechny tři |
@@ -38,14 +38,14 @@ Tajné hodnoty sem nepatří.
 
 ### Resend trial a vlastní doména
 
-S `EMAIL_FROM=FoodGo <onboarding@resend.dev>` Resend doručí spolehlivě jen na **e-mail přihlášený v Resend účtu**. Trial se neobchází.
+S `EMAIL_FROM=FoodGou <onboarding@resend.dev>` Resend doručí spolehlivě jen na **e-mail přihlášený v Resend účtu**. Trial se neobchází.
 
 Až budeš mít doménu, v Resend postupuj přesně takto:
 
 1. Resend → Domains → Add domain → zadej odesílací doménu (například `foodgo.cz`).
 2. U záznamů, které Resend vypíše (SPF, DKIM a případně return-path), je přidej u registrátora DNS. Na hodnoty nesahej.
 3. V Resend počkej na stav Verified. Dokud verified není, `EMAIL_FROM` neměň.
-4. Teprve potom nastav Preview i Production env: `EMAIL_FROM=FOODGO <noreply@tvoje-domena>`.
+4. Teprve potom nastav Preview i Production env: `EMAIL_FROM=FOODGOU <noreply@tvoje-domena>`.
 5. `INQUIRY_TO_EMAIL` a Reply-To nech `foodgocz@gmail.com`.
 6. V Supabase Auth (Preview i později Production) nastav SMTP na Resend a stejný From. Redirect URL doplň až pro konkrétní doménu.
 7. Pošli zkušební registraci, obnovu hesla a poptávku na schránku, která není jen trial inbox, a ověř, že zpráva opravdu dorazila. Přijetí API není doručení.
@@ -87,7 +87,7 @@ Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 1. **Právní texty** — schválit OP / GDPR / kontakt (`legal-approval`).
 2. **Provozovatel** — doplnit `src/constants/operator.js` (IČO, adresa).
 3. **Vlastní doména** — Vercel Domains + DNS + Production `PUBLIC_SITE_URL` (nahradí `cheat-eaps.vercel.app` v meta).
-4. **Resend doména** — ověřit DNS → `EMAIL_FROM=FOODGO <noreply@tvoje-domena.cz>` (+ Auth SMTP produkce). `INQUIRY_TO_EMAIL` / Reply-To = `foodgocz@gmail.com`.
+4. **Resend doména** — ověřit DNS → `EMAIL_FROM=FOODGOU <noreply@tvoje-domena.cz>` (+ Auth SMTP produkce). `INQUIRY_TO_EMAIL` / Reply-To = `foodgocz@gmail.com`.
 5. **Comgate** — KYC, sandbox E2E, teprve potom výslovně `PAYMENTS_LIVE`.
 6. **Produkční Supabase** — Auth redirects; migrace SQL jen po záloze a schválení.
 7. **Merge** `foodgo-launch-preview` → `main` jen na výslovný pokyn.
@@ -112,7 +112,7 @@ Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 
 - Šířky 320, 375, 390 a 430 px: kategorie jedou vodorovně, karty drží poměr 4:3, sekce zůstává nízká.
 - Desktop: od 960 px mřížka na šířku stránky, 12 karet, nadpis „Na co máš chuť?“.
-- Pizza na úvodu otevře `/results?type=pizza` s titulkem „Pizza v Brně | FoodGo Brno“.
+- Pizza na úvodu otevře `/results?type=pizza` s titulkem „Pizza v Brně | FoodGou Brno“.
 - Mapa je `/results?view=map` a v emulaci 320 px vykreslí canvas. Adresa `/map` správně padá na 404.
 - CSP na lokálním Vite neběží. Styl OpenFreeMap Positron bere glyfy, sprite i dlaždice z `tiles.openfreemap.org`, které CSP v `vercel.json` povoluje. Po nasazení Preview je potřeba mapu ještě jednou otevřít.
 - Testy: `npm test` 423/423, `oxlint` bez nových chyb, `npm run build` prošel, Playwright 39/39. Vstupní JS po buildu: 362 kB, gzip 115 kB (dřívější zápis ~111 kB gzip). Lighthouse v tomhle kole nebyl spuštěn.

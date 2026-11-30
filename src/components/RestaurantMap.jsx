@@ -342,7 +342,7 @@ export default function RestaurantMap({
       })
       .catch((error) => {
         if (cancelled) return
-        console.error('FoodGo map basemap', error)
+        console.error('FoodGou map basemap', error)
         setBasemapError('Podklad mapy se nepodařilo načíst. Značky podniků zůstávají.')
         setReady(true)
         requestAnimationFrame(() => map.invalidateSize())

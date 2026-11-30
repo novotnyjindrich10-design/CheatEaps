@@ -141,7 +141,7 @@ export default function BusinessAccount() {
       <section className="biz-section" aria-labelledby="claim-title">
         <h2 id="claim-title">Požádat o správu profilu</h2>
         {session.ready && session.authenticated ? (
-          <p>Jsi přihlášený jako {session.email || 'účet FoodGo'}. Samotný účet podnik v katalogu nespravuje.</p>
+          <p>Jsi přihlášený jako {session.email || 'účet FoodGou'}. Samotný účet podnik v katalogu nespravuje.</p>
         ) : (
           <p>
             <Link to={loginPath('/pro-podniky/ucet')}>Přihlásit se</Link>

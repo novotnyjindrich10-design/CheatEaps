@@ -254,7 +254,7 @@ export function assessPromotionRequest(payload, now = Date.now()) {
 
   const text = [
     'Nezávazná poptávka placené propagace',
-    'FoodGo Brno',
+    'FoodGou Brno',
     '',
     `Podnik: ${businessName.value}`,
     `Podnik v katalogu: ${placeId.value || 'neuveden'}`,
@@ -332,7 +332,7 @@ export function buildRestaurantConfirmation(assessment) {
   })
   return {
     to: assessment.replyTo,
-    subject: 'Poptávka propagace na FoodGo je přijatá',
+    subject: 'Poptávka propagace na FoodGou je přijatá',
     text: letter.text,
     html: letter.html,
   }

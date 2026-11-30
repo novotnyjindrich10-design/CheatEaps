@@ -77,8 +77,8 @@ export default function RestaurantDetail() {
   useEffect(() => {
     if (!restaurant) {
       applyPageMeta({
-        title: 'Podnik nenalezen | FoodGo Brno',
-        description: 'Tenhle podnik v katalogu FoodGo Brno není.',
+        title: 'Podnik nenalezen | FoodGou Brno',
+        description: 'Tenhle podnik v katalogu FoodGou Brno není.',
         path: `/restaurant/${encodeURIComponent(id || '')}`,
         robots: 'noindex',
       })
@@ -87,8 +87,8 @@ export default function RestaurantDetail() {
     const where = restaurant.address ? ` na adrese ${restaurant.address}` : ' v Brně'
     const kind = restaurant.type ? String(restaurant.type) : 'Podnik'
     applyPageMeta({
-      title: `${restaurant.name} | FoodGo Brno`,
-      description: `${kind} ${restaurant.name}${where}. Údaje z katalogu FoodGo Brno — ověřené ceny oddělujeme od odhadů.`.slice(
+      title: `${restaurant.name} | FoodGou Brno`,
+      description: `${kind} ${restaurant.name}${where}. Údaje z katalogu FoodGou Brno — ověřené ceny oddělujeme od odhadů.`.slice(
         0,
         180,
       ),

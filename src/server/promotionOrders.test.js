@@ -18,7 +18,7 @@ const gatewaySecret = 'comgate-secret-value'
 const env = {
   RESEND_API_KEY: 'test-key',
   INQUIRY_TO_EMAIL: 'owner@example.com',
-  EMAIL_FROM: 'FoodGo <mail@example.com>',
+  EMAIL_FROM: 'FoodGou <mail@example.com>',
   PAYMENT_PROVIDER: 'comgate',
   PAYMENT_MERCHANT_ID: merchant,
   PAYMENT_SECRET: gatewaySecret,
