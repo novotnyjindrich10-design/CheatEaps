@@ -18,6 +18,8 @@ describe('metadata stránek', () => {
     assert.equal(isNonProductionHost('localhost'), true)
     assert.equal(isNonProductionHost('cheat-eaps-git-foodgo-launch-preview-jindrichcompany.vercel.app'), true)
     assert.equal(isNonProductionHost('cheat-eaps.vercel.app'), false)
+    assert.equal(isNonProductionHost('foodgou.cz'), true)
+    assert.equal(isNonProductionHost('www.foodgou.cz'), true)
   })
 
   it('schová administraci a přihlášení před indexem', () => {
