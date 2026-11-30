@@ -1,0 +1,23 @@
+{
+  "label": "after",
+  "at": "2026-11-30T18:44:28.946Z",
+  "viewport": "390x844",
+  "markers": 9,
+  "tooltips": 0,
+  "clusters": 9,
+  "dots": 0,
+  "panes": {
+    "markerHtml": 9,
+    "overlayPaths": 1,
+    "canvasTiles": 2
+  },
+  "idleLongFrames": 7,
+  "idleMaxFrame": 50,
+  "panMetrics": {
+    "durationMs": 758,
+    "longFrames": 12,
+    "maxFrame": 67,
+    "avgFrame": 25.2
+  },
+  "selected": ""
+}

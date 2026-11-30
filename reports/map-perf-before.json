@@ -1,0 +1,23 @@
+{
+  "label": "before",
+  "at": "2026-11-30T18:43:29.260Z",
+  "viewport": "390x844",
+  "markers": 22,
+  "tooltips": 0,
+  "clusters": 10,
+  "dots": 12,
+  "panes": {
+    "markerHtml": 22,
+    "overlayPaths": 0,
+    "canvasTiles": 1
+  },
+  "idleLongFrames": 8,
+  "idleMaxFrame": 67,
+  "panMetrics": {
+    "durationMs": 764,
+    "longFrames": 14,
+    "maxFrame": 50,
+    "avgFrame": 27
+  },
+  "selected": ""
+}

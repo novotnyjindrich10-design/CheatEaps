@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -6,9 +6,6 @@ import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import { SPONSORED_LABEL } from '../constants/monetization'
 import { hasFiniteLatLon } from '../utils/geo'
 import {
@@ -31,27 +28,20 @@ import { ensureMaplibreWorker } from '../utils/maplibreWorker'
 import { mapPickAction, readMapSession, writeMapSession } from '../utils/mapSession'
 import { buildResultsSearchParams } from '../utils/filterRestaurants'
 
-function assetUrl(value) {
-  if (typeof value === 'string' && value) return value
-  if (value && typeof value === 'object' && typeof value.default === 'string') return value.default
-  return ''
-}
-
-const placeIcon = L.icon({
-  iconUrl: assetUrl(markerIcon) || markerIcon,
-  iconRetinaUrl: assetUrl(markerIcon2x) || markerIcon2x,
-  shadowUrl: assetUrl(markerShadow) || markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  tooltipAnchor: [16, -28],
-  shadowSize: [41, 41],
-})
-
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: placeIcon.options.iconRetinaUrl,
-  iconUrl: placeIcon.options.iconUrl,
-  shadowUrl: placeIcon.options.shadowUrl,
+/** Barevné kruhy podle hlavní kategorie — bez písmen v bodech. */
+const MARKER_COLORS = Object.freeze({
+  pizza: '#e11d48',
+  burger: '#c2410c',
+  asia: '#ea580c',
+  czech: '#92400e',
+  green: '#15803d',
+  kebab: '#b45309',
+  mex: '#dc2626',
+  coffee: '#78350f',
+  fast: '#d97706',
+  sweet: '#db2777',
+  sponsored: '#a16207',
+  default: '#c2410c',
 })
 
 const MARKER_TONES = Object.freeze({
@@ -70,35 +60,68 @@ const MARKER_TONES = Object.freeze({
   zdrave: 'green',
 })
 
-const MARKER_GLYPH = Object.freeze({
-  pizza: 'P',
-  burger: 'B',
-  asia: 'A',
-  czech: 'Č',
-  green: 'V',
-  kebab: 'K',
-  mex: 'M',
-  coffee: 'C',
-  fast: 'F',
-  sweet: 'S',
-  sponsored: '★',
-  default: '•',
-})
-
 const GPS_DOT = '#2563eb'
 const GPS_RING = '#3b82f6'
+const LABEL_MOVE_THROTTLE_MS = 180
+const SESSION_WRITE_THROTTLE_MS = 400
+const RESIZE_DEBOUNCE_MS = 120
 
-function markerIconFor(place, selected) {
-  const tone = place.sponsored ? 'sponsored' : MARKER_TONES[place.category] || 'default'
-  const glyph = MARKER_GLYPH[tone] || MARKER_GLYPH.default
-  const selectedClass = selected ? ' is-selected' : ''
+function placeTone(place) {
+  if (place?.sponsored) return 'sponsored'
+  return MARKER_TONES[place?.category] || 'default'
+}
+
+function placeDotStyle(place, selected) {
+  const tone = placeTone(place)
+  return {
+    radius: selected ? 9 : 6,
+    color: '#ffffff',
+    weight: selected ? 2.25 : 1.5,
+    fillColor: MARKER_COLORS[tone] || MARKER_COLORS.default,
+    fillOpacity: 1,
+    opacity: 1,
+    className: selected ? 'fg-map-dot is-selected' : 'fg-map-dot',
+    bubblingMouseEvents: false,
+  }
+}
+
+function clusterIcon(cluster) {
+  const count = cluster.getChildCount()
+  const size = count < 10 ? 32 : count < 40 ? 38 : 44
   return L.divIcon({
-    className: `fg-map-marker fg-map-marker--${tone}${selectedClass}`,
-    html: `<span class="fg-map-marker-pin" aria-hidden="true"><span class="fg-map-marker-glyph">${glyph}</span></span>`,
-    iconSize: selected ? [32, 40] : [28, 36],
-    iconAnchor: selected ? [16, 38] : [14, 34],
-    popupAnchor: [0, -28],
+    html: `<span class="fg-map-cluster" aria-hidden="true">${count}</span>`,
+    className: 'fg-map-cluster-wrap',
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   })
+}
+
+function throttle(fn, wait) {
+  let last = 0
+  let timer = null
+  let trailingArgs = null
+  return (...args) => {
+    const now = Date.now()
+    const remain = wait - (now - last)
+    trailingArgs = args
+    if (remain <= 0) {
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+      last = now
+      fn(...trailingArgs)
+      trailingArgs = null
+      return
+    }
+    if (timer) return
+    timer = setTimeout(() => {
+      last = Date.now()
+      timer = null
+      if (trailingArgs) fn(...trailingArgs)
+      trailingArgs = null
+    }, remain)
+  }
 }
 
 async function addBasemap(map, tiles) {
@@ -109,6 +132,11 @@ async function addBasemap(map, tiles) {
       style: tiles.styleUrl,
       interactive: false,
       attributionControl: false,
+      fadeDuration: 0,
+      antialias: false,
+      maxTileCacheSize: 64,
+      preserveDrawingBuffer: false,
+      trackResize: false,
     })
     // maplibre-gl-leaflet plánuje rAF v _transitionEnd; po unmountu _map == null → getZoom crash.
     layer._transitionEnd = function guardedTransitionEnd() {
@@ -185,7 +213,7 @@ function sheetMetaBits(place) {
   return bits
 }
 
-function ImmersivePlaceSheet({ place, onOpen, onClose }) {
+const ImmersivePlaceSheet = memo(function ImmersivePlaceSheet({ place, onOpen, onClose }) {
   if (!place) return null
   const bits = sheetMetaBits(place)
   return (
@@ -203,7 +231,14 @@ function ImmersivePlaceSheet({ place, onOpen, onClose }) {
           aria-label={`${place.name} — otevřít ve Hledat`}
         >
           {place.photoUrl ? (
-            <img className="map-place-photo" src={place.photoUrl} alt="" loading="lazy" decoding="async" />
+            <img
+              className="map-place-photo"
+              src={place.photoUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+            />
           ) : (
             <span className="map-place-photo map-place-photo--empty" aria-hidden="true" />
           )}
@@ -221,7 +256,7 @@ function ImmersivePlaceSheet({ place, onOpen, onClose }) {
       </article>
     </div>
   )
-}
+})
 
 export default function RestaurantMap({
   restaurants = [],
@@ -246,6 +281,7 @@ export default function RestaurantMap({
   const basemapRef = useRef(null)
   const markersRef = useRef(new Map())
   const userLayerRef = useRef(null)
+  const canvasRendererRef = useRef(null)
   const fittedFingerprintRef = useRef('')
   const builtFingerprintRef = useRef('')
   const selectedMarkerRef = useRef('')
@@ -255,11 +291,14 @@ export default function RestaurantMap({
   const centeredOriginKeyRef = useRef('')
   const readyNotifiedRef = useRef(false)
   const suppressMapClickRef = useRef(false)
+  const labelStateRef = useRef({ ids: '', show: false })
   const onSelectRef = useRef(onSelect)
   const onReadyRef = useRef(onReady)
   const pickRef = useRef(() => {})
   const pickedIdRef = useRef('')
   const searchFiltersRef = useRef(searchFilters)
+  const placesRef = useRef([])
+  const visibleIdRef = useRef('')
   const [ready, setReady] = useState(false)
   const [basemapError, setBasemapError] = useState('')
   const [pickedId, setPickedId] = useState(selectedId || '')
@@ -280,24 +319,37 @@ export default function RestaurantMap({
 
   useEffect(() => {
     pickedIdRef.current = visibleId
+    visibleIdRef.current = visibleId
   }, [visibleId])
+
+  useEffect(() => {
+    placesRef.current = places
+  }, [places])
 
   useEffect(() => {
     searchFiltersRef.current = searchFilters
   }, [searchFilters])
 
-  const persistSession = (overrides = {}) => {
-    const map = mapRef.current
-    if (!map) return
-    const center = map.getCenter()
-    writeMapSession({
-      lat: center.lat,
-      lon: center.lng,
-      zoom: map.getZoom(),
-      selectedId: pickedIdRef.current || '',
-      ...overrides,
-    })
-  }
+  const persistSession = useMemo(() => {
+    const write = (overrides = {}) => {
+      const map = mapRef.current
+      if (!map) {
+        if (overrides.selectedId !== undefined) writeMapSession({ selectedId: overrides.selectedId })
+        return
+      }
+      const center = map.getCenter()
+      writeMapSession({
+        lat: center.lat,
+        lon: center.lng,
+        zoom: map.getZoom(),
+        selectedId: pickedIdRef.current || '',
+        ...overrides,
+      })
+    }
+    const throttled = throttle(write, SESSION_WRITE_THROTTLE_MS)
+    write.throttled = throttled
+    return write
+  }, [])
 
   const openInSearch = (placeId) => {
     const id = String(placeId || '').trim()
@@ -375,32 +427,30 @@ export default function RestaurantMap({
       maxBoundsViscosity: 0.65,
       scrollWheelZoom: true,
       attributionControl: true,
+      preferCanvas: true,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
+      zoomAnimation: true,
+      bounceAtZoomLimits: false,
+      inertiaDeceleration: 2800,
     })
     mapRef.current = map
+    canvasRendererRef.current = L.canvas({ padding: 0.5 })
+    if (typeof window !== 'undefined') {
+      window.__foodgouMapPerf = { map, getMarkerCount: () => markersRef.current.size }
+    }
 
     const markUserAdjust = () => {
       if (programmaticMoveRef.current) return
       userAdjustedRef.current = true
       setShowAreaSearch(true)
-      const center = map.getCenter()
-      writeMapSession({
-        lat: center.lat,
-        lon: center.lng,
-        zoom: map.getZoom(),
-        selectedId: pickedIdRef.current || '',
-      })
+      persistSession.throttled()
     }
     map.on('dragend', markUserAdjust)
     map.on('zoomend', markUserAdjust)
     map.on('moveend', () => {
       if (programmaticMoveRef.current) return
-      const center = map.getCenter()
-      writeMapSession({
-        lat: center.lat,
-        lon: center.lng,
-        zoom: map.getZoom(),
-        selectedId: pickedIdRef.current || '',
-      })
+      persistSession.throttled()
     })
     map.on('click', () => {
       if (suppressMapClickRef.current) return
@@ -411,9 +461,16 @@ export default function RestaurantMap({
 
     const cluster = L.markerClusterGroup({
       showCoverageOnHover: false,
-      maxClusterRadius: 48,
+      maxClusterRadius: 52,
       spiderfyOnMaxZoom: true,
       disableClusteringAtZoom: MAP_CLUSTER_DISABLE_ZOOM,
+      animate: false,
+      animateAddingMarkers: false,
+      chunkedLoading: true,
+      chunkInterval: 50,
+      chunkDelay: 10,
+      removeOutsideVisibleBounds: true,
+      iconCreateFunction: clusterIcon,
     })
     map.addLayer(cluster)
     clusterRef.current = cluster
@@ -447,28 +504,27 @@ export default function RestaurantMap({
         requestAnimationFrame(() => map.invalidateSize())
       })
 
-    const onResize = () => map.invalidateSize()
+    let resizeTimer = null
+    const onResize = () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(() => {
+        map.invalidateSize({ animate: false })
+      }, RESIZE_DEBOUNCE_MS)
+    }
     window.addEventListener('resize', onResize)
     window.visualViewport?.addEventListener('resize', onResize)
     const ro =
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(() => {
-            map.invalidateSize()
+            onResize()
           })
         : null
     if (ro && containerRef.current) ro.observe(containerRef.current)
 
     return () => {
       cancelled = true
-      if (mapRef.current) {
-        const center = mapRef.current.getCenter()
-        writeMapSession({
-          lat: center.lat,
-          lon: center.lng,
-          zoom: mapRef.current.getZoom(),
-          selectedId: pickedIdRef.current || '',
-        })
-      }
+      persistSession()
+      if (resizeTimer) window.clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
       window.visualViewport?.removeEventListener('resize', onResize)
       ro?.disconnect()
@@ -491,6 +547,7 @@ export default function RestaurantMap({
       }
       mapRef.current = null
       clusterRef.current = null
+      canvasRendererRef.current = null
       markersRef.current = new Map()
       userLayerRef.current = null
       fittedFingerprintRef.current = ''
@@ -499,9 +556,11 @@ export default function RestaurantMap({
       readyNotifiedRef.current = false
       centeredOriginKeyRef.current = ''
       userAdjustedRef.current = false
+      labelStateRef.current = { ids: '', show: false }
+      if (window.__foodgouMapPerf) delete window.__foodgouMapPerf
       setReady(false)
     }
-  }, [])
+  }, [persistSession])
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -551,62 +610,59 @@ export default function RestaurantMap({
     const map = mapRef.current
     const cluster = clusterRef.current
     if (!map || !cluster || !ready) return
-
-    if (builtFingerprintRef.current !== fingerprint) {
-      cluster.clearLayers()
-      markersRef.current = new Map()
-
-      for (const place of places) {
-        const selected = place.id === visibleId
-        const marker = L.marker([place.lat, place.lon], {
-          title: place.name,
-          riseOnHover: true,
-          zIndexOffset: selected ? 800 : place.sponsored ? 200 : 0,
-          icon: markerIconFor(place, selected),
-        })
-        marker.on('click', (event) => {
-          L.DomEvent.stopPropagation(event)
-          pickRef.current(place.id)
-        })
-        cluster.addLayer(marker)
-        markersRef.current.set(place.id, marker)
-      }
-      builtFingerprintRef.current = fingerprint
-      selectedMarkerRef.current = visibleId
+    if (builtFingerprintRef.current === fingerprint) {
+      fittedFingerprintRef.current = fingerprint
+      return
     }
 
+    cluster.clearLayers()
+    markersRef.current = new Map()
+    labelStateRef.current = { ids: '', show: false }
+    const renderer = canvasRendererRef.current
+    const selected = pickedIdRef.current
+
+    for (const place of places) {
+      const isSelected = place.id === selected
+      const marker = L.circleMarker([place.lat, place.lon], {
+        ...placeDotStyle(place, isSelected),
+        renderer: renderer || undefined,
+      })
+      marker.__placeId = place.id
+      marker.on('click', (event) => {
+        L.DomEvent.stopPropagation(event)
+        pickRef.current(place.id)
+      })
+      cluster.addLayer(marker)
+      markersRef.current.set(place.id, marker)
+    }
+    builtFingerprintRef.current = fingerprint
+    selectedMarkerRef.current = selected
     fittedFingerprintRef.current = fingerprint
-    requestAnimationFrame(() => map.invalidateSize())
-  }, [places, fingerprint, ready, visibleId])
+  }, [places, fingerprint, ready])
 
   useEffect(() => {
     if (!ready) return
     const previousId = selectedMarkerRef.current
+    const placeById = new Map(places.map((place) => [place.id, place]))
+
     if (previousId && previousId !== visibleId) {
-      const previous = places.find((place) => place.id === previousId)
+      const previous = placeById.get(previousId)
       const marker = markersRef.current.get(previousId)
-      if (previous && marker) {
-        marker.setIcon(markerIconFor(previous, false))
-        marker.setZIndexOffset(previous.sponsored ? 200 : 0)
+      if (previous && marker?.setStyle) {
+        marker.setStyle(placeDotStyle(previous, false))
+        if (marker.bringToBack) marker.bringToBack()
       }
     }
     if (visibleId) {
-      const current = places.find((place) => place.id === visibleId)
+      const current = placeById.get(visibleId)
       const marker = markersRef.current.get(visibleId)
-      if (current && marker) {
-        marker.setIcon(markerIconFor(current, true))
-        marker.setZIndexOffset(800)
+      if (current && marker?.setStyle) {
+        marker.setStyle(placeDotStyle(current, true))
+        if (marker.bringToFront) marker.bringToFront()
       }
     }
     selectedMarkerRef.current = visibleId
   }, [places, ready, visibleId])
-
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !ready) return undefined
-    const frame = requestAnimationFrame(() => map.invalidateSize())
-    return () => cancelAnimationFrame(frame)
-  }, [ready, visibleId])
 
   useEffect(() => {
     const map = mapRef.current
@@ -621,43 +677,66 @@ export default function RestaurantMap({
         return
       }
       if (!Number.isFinite(zoom)) return
+
       const show = zoom >= MAP_LABEL_MIN_ZOOM
+      const currentPlaces = placesRef.current
+      const selected = visibleIdRef.current
+
+      if (!show) {
+        if (!labelStateRef.current.show && !labelStateRef.current.ids) return
+        for (const id of labelStateRef.current.ids ? labelStateRef.current.ids.split('|') : []) {
+          markersRef.current.get(id)?.unbindTooltip()
+        }
+        labelStateRef.current = { ids: '', show: false }
+        return
+      }
+
       const points = []
-      for (const place of places) {
+      for (const place of currentPlaces) {
         const marker = markersRef.current.get(place.id)
         if (!marker) continue
-        marker.unbindTooltip()
-        if (!show) continue
         const point = map.latLngToContainerPoint(marker.getLatLng())
         points.push({
           id: place.id,
           x: point.x,
           y: point.y,
-          priority: place.id === visibleId ? 3 : place.sponsored ? 2 : 1,
+          priority: place.id === selected ? 3 : place.sponsored ? 2 : 1,
           name: place.name,
         })
       }
-      if (!show) return
-      const visible = new Set(pickVisibleLabels(points))
-      for (const point of points) {
-        if (!visible.has(point.id)) continue
-        const marker = markersRef.current.get(point.id)
-        marker?.bindTooltip(escapeMapLabel(point.name), {
+      const visible = pickVisibleLabels(points, 70)
+      const nextIds = visible.join('|')
+      if (labelStateRef.current.show && labelStateRef.current.ids === nextIds) return
+
+      const prev = new Set(labelStateRef.current.ids ? labelStateRef.current.ids.split('|') : [])
+      const next = new Set(visible)
+      for (const id of prev) {
+        if (!next.has(id)) markersRef.current.get(id)?.unbindTooltip()
+      }
+      for (const place of currentPlaces) {
+        if (!next.has(place.id) || prev.has(place.id)) continue
+        markersRef.current.get(place.id)?.bindTooltip(escapeMapLabel(place.name), {
           permanent: true,
           direction: 'top',
-          offset: [0, -30],
+          offset: [0, -12],
           className: 'fg-map-label',
           opacity: 1,
+          sticky: false,
         })
       }
+      labelStateRef.current = { ids: nextIds, show: true }
     }
 
+    const onZoomEnd = () => syncLabels()
+    const onMoveEnd = throttle(() => syncLabels(), LABEL_MOVE_THROTTLE_MS)
     syncLabels()
-    map.on('zoomend moveend', syncLabels)
+    map.on('zoomend', onZoomEnd)
+    map.on('moveend', onMoveEnd)
     return () => {
-      map.off('zoomend moveend', syncLabels)
+      map.off('zoomend', onZoomEnd)
+      map.off('moveend', onMoveEnd)
     }
-  }, [places, ready, visibleId])
+  }, [ready, fingerprint])
 
   useEffect(() => {
     if (!panToken || !visibleId || !ready) return
@@ -709,6 +788,7 @@ export default function RestaurantMap({
       typeof userOrigin.accuracy === 'number' && Number.isFinite(userOrigin.accuracy)
         ? Math.min(Math.max(userOrigin.accuracy, 40), 400)
         : 80
+    const renderer = canvasRendererRef.current
     L.circle([userOrigin.lat, userOrigin.lon], {
       radius: accuracy,
       color: GPS_RING,
@@ -717,15 +797,17 @@ export default function RestaurantMap({
       fillOpacity: 0.12,
       interactive: false,
       className: 'fg-user-location-accuracy',
+      renderer: renderer || undefined,
     }).addTo(group)
     L.circleMarker([userOrigin.lat, userOrigin.lon], {
-      radius: 8,
+      radius: 7,
       color: '#fff',
-      weight: 2.5,
+      weight: 2,
       fillColor: GPS_DOT,
       fillOpacity: 1,
       className: 'fg-user-location',
       title: 'Tvoje poloha',
+      renderer: renderer || undefined,
     }).addTo(group)
     group.addTo(map)
     userLayerRef.current = group
@@ -739,6 +821,7 @@ export default function RestaurantMap({
       data-map-ready={ready ? 'true' : 'false'}
       data-selected-id={visibleId || undefined}
       data-sheet-open={picked ? 'true' : 'false'}
+      data-marker-mode="canvas"
     >
       <div
         id={`map-${mapId}`}

@@ -4985,100 +4985,39 @@ html:has(.results-page--map) #main-content {
   height: min(78dvh, 920px);
 }
 
-.fg-map-marker {
+.fg-map-cluster-wrap {
   background: transparent;
   border: 0;
 }
 
-.fg-map-marker-pin {
+.fg-map-cluster {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin: 4px auto 0;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  background: #c45c26;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 8px rgba(20, 16, 12, 0.35);
-}
-
-.fg-map-marker-glyph {
-  display: block;
-  transform: rotate(45deg);
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #1c1917;
   color: #fff;
-  font: 800 10px/1 var(--font, sans-serif);
-  text-align: center;
-}
-
-.fg-map-marker.is-selected .fg-map-marker-pin {
-  width: 26px;
-  height: 26px;
-  border-width: 3px;
-  box-shadow: 0 0 0 3px rgba(29, 107, 79, 0.35), 0 3px 10px rgba(20, 16, 12, 0.4);
-}
-
-.fg-map-marker--sponsored .fg-map-marker-pin {
-  background: #8a4b12;
-}
-
-.fg-map-marker--pizza .fg-map-marker-pin {
-  background: #c0392b;
-}
-
-.fg-map-marker--burger .fg-map-marker-pin {
-  background: #a0522d;
-}
-
-.fg-map-marker--asia .fg-map-marker-pin {
-  background: #c45c26;
-}
-
-.fg-map-marker--czech .fg-map-marker-pin {
-  background: #6b4f2a;
-}
-
-.fg-map-marker--green .fg-map-marker-pin {
-  background: #2f7d4a;
-}
-
-.fg-map-marker--kebab .fg-map-marker-pin {
-  background: #b45309;
-}
-
-.fg-map-marker--mex .fg-map-marker-pin {
-  background: #b91c1c;
-}
-
-.fg-map-marker--coffee .fg-map-marker-pin {
-  background: #5c4033;
-}
-
-.fg-map-marker--fast .fg-map-marker-pin {
-  background: #d97706;
-}
-
-.fg-map-marker--sweet .fg-map-marker-pin {
-  background: #db2777;
-}
-
-.fg-map-marker--default .fg-map-marker-pin {
-  background: #c45c26;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(20, 16, 12, 0.28);
+  font: 750 12px/1 var(--font, system-ui, sans-serif);
 }
 
 .leaflet-tooltip.fg-map-label {
-  background: rgba(255, 252, 247, 0.96);
-  border: 1px solid rgba(90, 62, 43, 0.28);
+  background: rgba(255, 252, 247, 0.94);
+  border: 1px solid rgba(90, 62, 43, 0.22);
   border-radius: 8px;
   color: #2a211c;
-  font-weight: 750;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 11px;
   line-height: 1.2;
   padding: 2px 6px;
-  box-shadow: 0 1px 4px rgba(20, 16, 12, 0.16);
-  max-width: 168px;
+  box-shadow: 0 1px 3px rgba(20, 16, 12, 0.12);
+  max-width: 148px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .map-popup {
