@@ -44,8 +44,8 @@ const PUBLIC_COPY = {
   '/podpor-me': {
     heading: 'Podpoř mě',
     paragraphs: [
-      'Ahoj! Jsem tvůrce FoodGou Brno.',
-      'FoodGou je studentský projekt: katalog, ve kterém v Brně najdeš podnik podle chuti, ceny a vzdálenosti.',
+      'Dobrovolná podpora katalogu FoodGou Brno.',
+      'Online platba teď není zapnutá. Hledání podniků zůstává zdarma.',
     ],
   },
   '/ochrana-osobnich-udaju': {
@@ -68,7 +68,15 @@ const PUBLIC_COPY = {
   },
   '/kontakt': {
     heading: 'Kontakt',
-    paragraphs: ['Napiš na e-mail značky. Údaje provozovatele doplníme po ověření živnosti.'],
+    paragraphs: [
+      'Napiš na e-mail značky. Identifikace provozovatele je na samostatné stránce Provozovatel.',
+    ],
+  },
+  '/provozovatel': {
+    heading: 'Provozovatel služby FoodGou',
+    paragraphs: [
+      'Identifikační údaje provozovatele katalogu FoodGou Brno. Na ostatních stránkách webu se nezobrazují v hlavičce ani v patičce.',
+    ],
   },
   '/cookies': {
     heading: 'Informace o cookies a úložišti',

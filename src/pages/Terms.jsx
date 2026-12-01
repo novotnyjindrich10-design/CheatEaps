@@ -16,11 +16,15 @@ export default function Terms() {
 
       <LegalMissing />
 
-      <OperatorSlot title="Kdo službu provozuje">
+      <OperatorSlot title="Kdo službu provozuje" pending={!operatorIsComplete()}>
         {operatorIsComplete() ? (
           <p>
             {OPERATOR.legalName}, IČO {OPERATOR.ico}
-            {OPERATOR.dic ? `, DIČ ${OPERATOR.dic}` : ''}. Sídlo: {operatorAddress()}. Kontakt: {OPERATOR.email}.
+            {OPERATOR.dic ? `, DIČ ${OPERATOR.dic}` : ''}. Sídlo: {operatorAddress()}. Kontakt:{' '}
+            <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+            {' · '}
+            <Link to="/provozovatel">Provozovatel</Link>. Provozovatel není plátce DPH. Tento text
+            zůstává návrhem ke schválení — smlouva nevzniká jen odesláním formuláře.
           </p>
         ) : (
           <p>

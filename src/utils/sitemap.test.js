@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { CANONICAL_ORIGIN } from '../constants/site.js'
-import { publicSiteOrigin, sitemapOrigin, sitemapUrls, sitemapXml, isSearchPreviewBuild } from './sitemap.js'
+import {
+  publicSiteOrigin,
+  sitemapOrigin,
+  sitemapUrls,
+  sitemapXml,
+  isSearchPreviewBuild,
+  robotsTxt,
+} from './sitemap.js'
 
 describe('sitemap', () => {
   it('prázdnou nebo ne-https adresu nahradí produkční kanonickou', () => {
@@ -33,5 +40,20 @@ describe('sitemap', () => {
     assert.equal(isSearchPreviewBuild({ VERCEL_ENV: 'preview' }), true)
     assert.equal(isSearchPreviewBuild({ VERCEL_ENV: 'production' }), false)
     assert.equal(isSearchPreviewBuild({}), false)
+  })
+
+  it('robots: Preview Disallow vše, Production Allow + Sitemap', () => {
+    const preview = robotsTxt('https://foodgou.cz', { preview: true })
+    assert.match(preview, /Disallow: \//)
+    assert.equal(preview.includes('Sitemap:'), false)
+    const prod = robotsTxt('https://foodgou.cz', { preview: false })
+    assert.match(prod, /Allow: \//)
+    assert.match(prod, /Sitemap: https:\/\/foodgou\.cz\/sitemap\.xml/)
+    assert.match(prod, /Disallow: \/admin\//)
+  })
+
+  it('sitemap obsahuje stránku Provozovatel', () => {
+    const urls = sitemapUrls('https://foodgou.cz', [])
+    assert.ok(urls.includes('https://foodgou.cz/provozovatel'))
   })
 })

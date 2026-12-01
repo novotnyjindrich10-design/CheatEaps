@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom'
 import { BRAND_CITY, CONTACT_EMAIL } from '../constants/brand'
-import { OPERATOR, operatorAddress, operatorIsComplete } from '../constants/operator'
-import OperatorSlot from '../components/OperatorSlot'
 
 const PAGES = {
   about: {
@@ -12,7 +10,7 @@ const PAGES = {
   contact: {
     kicker: 'Kontakt',
     title: 'Kontakt',
-    lead: 'Napiš na e-mail značky. Provozní identitu a sídlo doplní provozovatel, až budou ověřené.',
+    lead: 'Napiš na e-mail značky. Identifikace provozovatele je na samostatné stránce Provozovatel.',
   },
   cookies: {
     kicker: 'Cookies · návrh ke schválení',
@@ -28,7 +26,6 @@ const PAGES = {
 
 export default function SiteInfo({ kind = 'about' }) {
   const page = PAGES[kind] || PAGES.about
-  const ready = operatorIsComplete()
 
   return (
     <main className="page legal-page">
@@ -74,26 +71,10 @@ export default function SiteInfo({ kind = 'about' }) {
             </p>
             <p className="section-desc">
               Pro nahlášení chyby u podniku použij formulář na detailu restaurace. Pro propagaci stránku{' '}
-              <Link to="/pro-podniky">Pro podniky</Link>.
+              <Link to="/pro-podniky">Pro podniky</Link>. Identifikace provozovatele (jméno, IČO, sídlo)
+              je jen na stránce <Link to="/provozovatel">Provozovatel</Link>.
             </p>
           </section>
-          <OperatorSlot title="Provozovatel">
-            {ready ? (
-              <ul>
-                <li>{OPERATOR.legalName}</li>
-                <li>IČO: {OPERATOR.ico}</li>
-                {OPERATOR.dic ? <li>DIČ: {OPERATOR.dic}</li> : null}
-                <li>{operatorAddress()}</li>
-                <li>
-                  <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
-                </li>
-              </ul>
-            ) : (
-              <p>
-                Jméno, adresa a IČO provozovatele tu zatím nejsou. Doplní je provozovatel, až budou ověřené.
-              </p>
-            )}
-          </OperatorSlot>
         </>
       ) : null}
 

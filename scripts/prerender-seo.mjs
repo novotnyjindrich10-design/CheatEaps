@@ -7,7 +7,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { loadEnv } from 'vite'
-import { publicSiteOrigin, sitemapOrigin, isSearchPreviewBuild } from '../src/utils/sitemap.js'
+import {
+  publicSiteOrigin,
+  sitemapOrigin,
+  isSearchPreviewBuild,
+  robotsTxt,
+  sitemapUrls,
+  sitemapXml,
+} from '../src/utils/sitemap.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'dist')
@@ -18,6 +25,7 @@ const PUBLIC_PATHS = [
   '/pro-podniky',
   '/o-foodgo',
   '/kontakt',
+  '/provozovatel',
   '/cookies',
   '/reklamni-zvyrazneni',
   '/ochrana-osobnich-udaju',
@@ -69,14 +77,19 @@ async function main() {
     }
 
     let written = 0
+    const placeIds = []
     for (const place of demoRestaurants) {
       if (!place?.id) continue
+      placeIds.push(place.id)
       const html = renderRestaurantPage(template, place, origin, { indexable })
       const dir = path.join(outDir, 'restaurant', place.id)
       mkdirSync(dir, { recursive: true })
       writeFileSync(path.join(dir, 'index.html'), html)
       written += 1
     }
+
+    writeFileSync(path.join(outDir, 'robots.txt'), robotsTxt(origin, { preview: !indexable }))
+    writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml(sitemapUrls(origin, placeIds)))
 
     console.info(
       `[foodgo-prerender] ${PUBLIC_PATHS.length} public + ${privateWritten} private + ${written} restaurant snapshots → ${origin} (indexable=${indexable})`,

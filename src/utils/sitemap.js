@@ -8,6 +8,7 @@ const BASE_SITEMAP_PATHS = [
   '/pro-podniky',
   '/o-foodgo',
   '/kontakt',
+  '/provozovatel',
   '/reklamni-zvyrazneni',
   '/cookies',
   '/ochrana-osobnich-udaju',
@@ -54,4 +55,35 @@ export function isSearchPreviewBuild(env = process.env) {
 export function sitemapXml(urls) {
   const body = urls.map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+}
+
+/** Preview build: Disallow vše. Production: Allow + Sitemap na kanonickém originu. */
+export function robotsTxt(origin, { preview = false } = {}) {
+  const base = sitemapOrigin(origin)
+  if (preview) {
+    return [
+      'User-agent: *',
+      'Disallow: /',
+      '',
+      '# Preview / staging — neindexovat. Produkční robots vznikne až po cutoveru na foodgou.cz.',
+      '',
+    ].join('\n')
+  }
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin/',
+    'Disallow: /api/',
+    'Disallow: /prihlaseni',
+    'Disallow: /registrace',
+    'Disallow: /nove-heslo',
+    'Disallow: /oblibene',
+    'Disallow: /odmeny',
+    'Disallow: /porovnani',
+    'Disallow: /nabidka',
+    'Disallow: /podpor-me',
+    '',
+    `Sitemap: ${base}/sitemap.xml`,
+    '',
+  ].join('\n')
 }

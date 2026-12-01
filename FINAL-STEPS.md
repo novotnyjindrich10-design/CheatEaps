@@ -89,13 +89,12 @@ Kontrola: `node scripts/check-domain-readiness.mjs`
 
 ### Musí provozovatel
 
-1. **Auth SMTP foodgo-preview** — `docs/FOODGO_EMAIL_GO_LIVE.md` (token + `npm run preview:auth-smtp`, nebo Dashboard). Preview `EMAIL_FROM` už je `FoodGou <noreply@foodgou.cz>`.
-2. **Právní texty** — schválit návrhy OP / GDPR / cookies / reklamní podmínky; v `.env` / Vercel nastav `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení (`legal-approval`).
-3. **Provozovatel** — doplnit `src/constants/operator.js` (jméno, IČO, sídlo, e-mail). **DPH je už `non-payer`.** Bez identity zůstává fakturační podklad neúplný.
-4. **Vlastní doména na Production** — přesný postup: `docs/FOODGO_PRODUCTION_CUTOVER.md` (záloha → migrace → env → SEO cutover).
-5. **Comgate** — KYC, sandbox E2E (return URL už kód nastaví z `PUBLIC_SITE_URL`), teprve potom výslovně `PAYMENTS_LIVE`.
-6. **Produkční Supabase** — Auth redirects; migrace SQL jen po záloze a schválení.
-7. **Merge** `foodgo-launch-preview` → `main` jen na výslovný pokyn.
+1. **Právní texty** — schválit návrhy OP / GDPR / cookies / reklama; `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení. Identita je na `/provozovatel`.
+2. **Vercel Pro** — Hobby není pro komerční provoz; upgrade ručně (~20 USD/měsíc). Agent nic nekupuje.
+3. **Auth SMTP** — pokud ještě ne: `docs/FOODGO_EMAIL_GO_LIVE.md`. Pak smoke registrace / obnova hesla.
+4. **Cutover na Production** — `docs/FOODGO_PRODUCTION_CUTOVER.md` + checklist `docs/FOODGO_RELEASE_CHECKLIST.md`.
+5. **Comgate** — KYC + sandbox E2E, teprve potom výslovně `PAYMENTS_LIVE` (vydání bez plateb je OK).
+6. **Merge** `foodgo-launch-preview` → `main` jen na výslovný pokyn.
 
 ### Volitelné po doméně
 

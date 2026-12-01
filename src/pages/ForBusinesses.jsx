@@ -36,13 +36,13 @@ export default function ForBusinesses() {
         <h1>Buďte vidět, když lidé hledají, kde se najíst</h1>
         <p className="biz-lead">
           FoodGou je katalog restaurací, kaváren a rychlého občerstvení v Brně. Návštěvníci hledají podle
-          chuti, ceny a vzdálenosti. Placené zvýraznění ukáže podnik ve zvláštním bloku s označením
-          Sponzorováno.
+          chuti, ceny a vzdálenosti. Online platby teď nejsou zapnuté — můžete nezávazně projevit zájem
+          o propagaci. Placené zvýraznění se zapne až po domluvě a ověřené úhradě mimo web.
         </p>
         <ul className="biz-points">
           <li>Hledání pro návštěvníky zůstává zdarma.</li>
           <li>Běžný zápis do katalogu jde požádat zvlášť a bez poplatku.</li>
-          <li>Propagace se zapne až po domluvě. Teď posíláte jen nezávaznou poptávku.</li>
+          <li>Odeslání poptávky nic nestrhne a reklamu samo nezapne.</li>
         </ul>
       </section>
 

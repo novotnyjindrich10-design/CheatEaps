@@ -35,6 +35,7 @@ const AdminLoyalty = lazy(() => import('./pages/AdminLoyalty'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const SiteInfo = lazy(() => import('./pages/SiteInfo'))
+const Operator = lazy(() => import('./pages/Operator'))
 const Compare = lazy(() => import('./pages/Compare'))
 const SurpriseMe = lazy(() => import('./pages/SurpriseMe'))
 
@@ -99,6 +100,7 @@ function App() {
             <Route path="/obchodni-podminky" element={<Terms />} />
             <Route path="/o-foodgo" element={<SiteInfo kind="about" />} />
             <Route path="/kontakt" element={<SiteInfo kind="contact" />} />
+            <Route path="/provozovatel" element={<Operator />} />
             <Route path="/cookies" element={<SiteInfo kind="cookies" />} />
             <Route path="/reklamni-zvyrazneni" element={<SiteInfo kind="ads" />} />
             <Route path="/admin" element={<Navigate to="/admin/zadosti" replace />} />
@@ -142,6 +144,9 @@ function App() {
               <Link to="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
               {' · '}
               <Link to="/obchodni-podminky">Obchodní podmínky</Link>
+            </p>
+            <p className="footer-operator">
+              <Link to="/provozovatel">Provozovatel</Link>
             </p>
             <p className="footer-photo-credit">
               <a href="https://pixabay.com/" target="_blank" rel="noreferrer">

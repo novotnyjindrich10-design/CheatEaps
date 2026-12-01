@@ -2,28 +2,39 @@ import { Link } from 'react-router-dom'
 import LegalMissing from '../components/LegalMissing'
 import OperatorSlot from '../components/OperatorSlot'
 import { CONTACT_EMAIL } from '../constants/brand'
+import { OPERATOR, operatorAddress, operatorIsComplete } from '../constants/operator'
 
 export default function Privacy() {
+  const ready = operatorIsComplete()
   return (
     <main className="page legal-page">
       <h1>Zásady ochrany osobních údajů</h1>
       <p className="deal-warning" role="status">
         Návrh ke schválení. Tohle není platný právní text a není právně schválený. Popisuje, co
-        aplikace podle kódu umí. Části označené „Doplní provozovatel“ nejsou hotový údaj. Než se na
-        stránku odkáže jako na informace o zpracování, musí provozovatel doplnit chybějící údaje a
-        nechat text zkontrolovat.
+        aplikace podle kódu umí. Části označené „Doplní provozovatel“ nebo „Ke schválení“ nejsou
+        hotový údaj. Než se na stránku odkáže jako na informace o zpracování, musí provozovatel
+        doplnit zbývající body a nechat text zkontrolovat.
       </p>
 
       <LegalMissing />
 
-      <OperatorSlot title="Kdo je správce">
-        <p>
-          Jméno, adresa, IČO a DIČ tu nejsou. Aplikace je nedoplňuje. Provozovatelem má být živnost,
-          pod kterou se projekt vede. Dokud údaje v konfiguraci chybí, nejde o hotovou identitu
-          správce. Provozní kontakt značky je{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          ; není to sám o sobě právní identifikace správce.
-        </p>
+      <OperatorSlot title="Kdo je správce" pending={!ready}>
+        {ready ? (
+          <p>
+            Správcem je {OPERATOR.legalName}, IČO {OPERATOR.ico}
+            {OPERATOR.dic ? `, DIČ ${OPERATOR.dic}` : ''}, sídlo {operatorAddress()}. Kontakt:{' '}
+            <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+            {' · '}
+            <Link to="/provozovatel">stránka Provozovatel</Link>. Provozovatel není plátce DPH.
+            Provozní kontakt značky je také{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          </p>
+        ) : (
+          <p>
+            Jméno, adresa, IČO a DIČ tu nejsou. Aplikace je nedoplňuje. Provozní kontakt značky je{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          </p>
+        )}
       </OperatorSlot>
 
       <section>
@@ -142,11 +153,16 @@ export default function Privacy() {
         </ul>
       </section>
 
-      <OperatorSlot title="Jak uplatnit práva">
+      <OperatorSlot title="Jak uplatnit práva" pending>
         <p>
-          Přístup, oprava, výmaz, omezení, námitka a stížnost u dozorového úřadu nemají zveřejněný
-          kontakt. Dokud provozovatel nedoplní způsob spojení, web tuhle žádost nepřijme a výmaz
-          nepředstírá.
+          Obecný kontakt správce: {ready ? (
+            <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+          ) : (
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          )}
+          . Formální lhůty, kanály a postup pro přístup, opravu, výmaz, omezení, námitku a stížnost u
+          dozorového úřadu ještě nejsou schválené. Web zatím nenabízí samostatný formulář mimo smazání
+          účtu na Oblíbených (SMAZAT) a nepředstírá vyřízení žádosti.
         </p>
       </OperatorSlot>
 

@@ -3387,6 +3387,24 @@ button.category-card {
   background: linear-gradient(180deg, transparent, rgba(243, 238, 230, 0.7));
 }
 
+.footer-operator {
+  margin: 14px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.footer-operator a {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-operator a:hover,
+.footer-operator a:focus-visible {
+  color: var(--text);
+}
+
 .footer-brand {
   margin: 0 0 6px;
   font-family: var(--font-display);

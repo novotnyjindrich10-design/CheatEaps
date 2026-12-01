@@ -4,12 +4,15 @@ import { buildInvoiceDraft, buildOrdersCsv, suggestNextInvoiceNumber } from './i
 import { OPERATOR, operatorIsComplete, presentPrice } from './operator.js'
 
 describe('provozovatel a DPH', () => {
-  it('nemá vymyšlené jméno, IČO, DIČ ani e-mail; DPH je potvrzeně neplátce', () => {
-    assert.equal(operatorIsComplete(), false)
-    assert.equal(OPERATOR.legalName, '')
-    assert.equal(OPERATOR.ico, '')
+  it('má ARES údaje a je neplátce DPH; DIČ zůstává prázdné', () => {
+    assert.equal(operatorIsComplete(), true)
+    assert.equal(OPERATOR.legalName, 'Mgr. Zdeněk Novotný')
+    assert.equal(OPERATOR.ico, '69203105')
     assert.equal(OPERATOR.dic, '')
-    assert.equal(OPERATOR.email, '')
+    assert.equal(OPERATOR.street, 'Odranec 34')
+    assert.equal(OPERATOR.city, 'Věcov')
+    assert.equal(OPERATOR.postalCode, '59242')
+    assert.equal(OPERATOR.email, 'foodgocz@gmail.com')
     assert.equal(OPERATOR.vatStatus, 'non-payer')
   })
 
@@ -63,10 +66,12 @@ describe('provozovatel a DPH', () => {
       reference: 'CE-TEST',
     })
     assert.equal(draft.validDocument, false)
+    assert.equal(draft.operatorComplete, true)
     assert.equal(draft.finalAmount, 199)
     assert.equal(draft.vatStatus, 'non-payer')
     assert.match(draft.text, /není účetní ani daňový doklad/)
-    assert.match(draft.text, /nejsou doplněné/)
+    assert.match(draft.text, /Mgr\. Zdeněk Novotný/)
+    assert.match(draft.text, /69203105/)
     assert.match(draft.text, /Konečná částka: 199 Kč/)
 
     const csv = buildOrdersCsv([

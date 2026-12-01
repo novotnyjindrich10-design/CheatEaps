@@ -1,4 +1,6 @@
-﻿User-agent: *
+﻿# Zdrojová šablona. Finální robots.txt zapisuje scripts/prerender-seo.mjs
+# podle VERCEL_ENV (Preview = Disallow:/, Production = Allow + Sitemap).
+User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/

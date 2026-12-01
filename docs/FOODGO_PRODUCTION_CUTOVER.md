@@ -13,8 +13,9 @@ Nepřepisuj DNS, Production DB ani `PAYMENTS_LIVE` bez schválení.
 | Produkční Supabase | ref `pcptzyfoojmnspumcmsi` — **neměnit bez zálohy** |
 | Ostré platby | `PAYMENTS_LIVE` zůstává `false`, dokud neprojde sandbox E2E |
 | Resend | doména `foodgou.cz` musí být **Verified** |
-| OPERATOR | jméno, IČO, sídlo, e-mail — doplnit; DPH už je `non-payer` |
+| OPERATOR | doplněno (ARES IČO 69203105); DPH `non-payer`; veřejně jen `/provozovatel` |
 | Právní texty | schválit návrhy OP / GDPR / cookies / reklama → `OPERATOR_LEGAL_APPROVED=1` |
+| Vercel plán | komerční provoz vyžaduje **Pro** (Hobby = nekomerční) — upgrade ručně |
 
 ## 1. Záloha
 
@@ -116,5 +117,7 @@ Pořadí:
 - Nekupuje domény ani služby  
 - Nemění DNS ani Production DB z agenta  
 - Nezapíná `PAYMENTS_LIVE`  
-- Nevymýšlí IČO / jméno provozovatele  
+- Nekupuje Vercel Pro ani jiné služby  
 - Nemerguje do `main` bez výslovného pokynu
+
+Související checklist závislostí: `docs/FOODGO_RELEASE_CHECKLIST.md`.

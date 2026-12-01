@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   SUPPORT_PRESET_KC,
   buildSupportPaymentUrl,
@@ -74,30 +75,22 @@ export default function Support() {
     <main className="page support-page">
       <article className="support-story">
         <p className="support-kicker">FoodGou Brno</p>
-        <h1>Podpoř mě</h1>
+        <h1>Podpoř FoodGou</h1>
         <p className="support-hello">
-          <strong>Ahoj! 👋 Jsem tvůrce FoodGou Brno.</strong>
+          <strong>Dobrovolná podpora katalogu FoodGou Brno</strong>
         </p>
         <p>
-          Je mi 16 let a FoodGou tvořím jako vlastní studentský projekt. Baví mě programování,
-          technologie a vymýšlení věcí, které lidem reálně usnadňují život.
+          FoodGou je katalog, ve kterém v Brně najdeš podnik podle chuti, ceny a vzdálenosti.
+          Hledání zůstává zdarma.
         </p>
         <p>
-          Chtěl jsem vytvořit místo, kde v Brně snadno najdeš restauraci podle ceny, chuti a svých
-          preferencí. Na projektu pořád pracuju, vylepšuju jeho funkce a snažím se, aby byly
-          informace o restauracích co nejužitečnější a nejspolehlivější.
+          Pokud ti FoodGou pomáhá, můžeš jeho provoz dobrovolně podpořit. Online platba teď není
+          zapnutá — formulář připravíme až po nastavení platební cesty.
         </p>
         <p>
-          Vývoj a provoz mě zatím stojí vlastní peníze a aktuálně jsem kvůli projektu v mínusu.
-          Pokud se ti FoodGou líbí nebo ti pomáhá najít něco dobrého k jídlu, můžeš jeho další
-          vývoj dobrovolně podpořit libovolnou částkou.
-        </p>
-        <p>
-          Podpora je zcela dobrovolná. Nemusíš platit nic a za příspěvek nezískáváš lepší umístění
-          restaurace ani žádnou jinou výhodu.
-        </p>
-        <p>
-          <strong>Díky, že FoodGou používáš a pomáháš mu růst! ❤️</strong>
+          Podpora je zcela dobrovolná. Za příspěvek nezískáš lepší umístění restaurace ani jinou
+          výhodu v katalogu. Identifikace provozovatele je na stránce{' '}
+          <Link to="/provozovatel">Provozovatel</Link>.
         </p>
       </article>
 

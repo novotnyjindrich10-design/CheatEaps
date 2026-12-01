@@ -1,37 +1,30 @@
 /**
- * Údaje provozovatele. Doplní je živnost, pod kterou se FoodGou má vést.
- * Prázdné hodnoty se na webu nesmí nahradit odhadem.
- * Kontaktní e-mail značky je v constants/brand.js (CONTACT_EMAIL).
- *
- * Po živnostenském úřadě doplň VEŘEJNÉ údaje níže (commit do gitu je OK):
- * - legalName — jméno / název podle živnosti
- * - ico — IČO
- * - street, city, postalCode — sídlo
- * - email — veřejný provozní e-mail (může být stejný jako CONTACT_EMAIL)
- * - vatStatus — 'non-payer' | 'payer' | 'unconfirmed'
- * - vatRatePercent — jen u payer (např. 21)
- * - catalogPriceIncludesVat — true/false jen u payer
- * - dic — DIČ jen pokud jsi plátce DPH
+ * Údaje provozovatele (ověřeno v ARES 2026-12-01, IČO 69203105).
+ * Veřejně se zobrazují jen na /provozovatel, v právních textech a na fakturačních podkladech.
+ * Kontaktní e-mail značky je také v constants/brand.js (CONTACT_EMAIL).
  *
  * NEVEŘEJNÉ (jen Vercel env / účetní software, nikdy do gitu):
  * - Comgate merchant/secret, Resend API key, Supabase service role
  * - bankovní účet, hesla, soukromé kontakty
  *
- * launch:check zůstane BLOCKED, dokud operatorIsComplete() neprojde.
+ * launch:check zůstane BLOCKED, dokud OPERATOR_LEGAL_APPROVED není nastavené.
  */
 
 export const OPERATOR = Object.freeze({
-  legalName: '',
-  ico: '',
+  /** Obchodní jméno dle ARES (ROS/RES). */
+  legalName: 'Mgr. Zdeněk Novotný',
+  ico: '69203105',
   dic: '',
-  // Potvrzeno provozovatelem: není plátce DPH. Identita (jméno, IČO, sídlo) zůstává prázdná.
+  // Potvrzeno provozovatelem + ARES stavZdrojeDph NEEXISTUJICI.
   vatStatus: 'non-payer',
   vatRatePercent: null,
   catalogPriceIncludesVat: null,
-  street: '',
-  city: '',
-  postalCode: '',
-  email: '',
+  street: 'Odranec 34',
+  city: 'Věcov',
+  /** PSČ dle ARES (uživatel uvedl 592 44; registr má 59242). */
+  postalCode: '59242',
+  email: 'foodgocz@gmail.com',
+  aresCheckedAt: '2026-12-01',
 })
 
 export function operatorIsComplete(source = OPERATOR) {

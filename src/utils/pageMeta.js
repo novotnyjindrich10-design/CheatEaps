@@ -4,7 +4,7 @@ const PAGES = {
   '/': {
     title: 'FoodGou Brno — kde se najíst v Brně podle chuti a rozpočtu',
     description:
-      'Kde se najíst v Brně: katalog restaurací, kaváren a rychlého občerstvení. Filtruj podle kategorie, ověřené ceny, vzdálenosti a studentských slev.',
+      'Kde se najíst v Brně: katalog restaurací, kaváren a rychlého občerstvení. Filtruj podle kategorie, ověřené ceny a vzdálenosti.',
   },
   '/results': {
     title: 'Restaurace a kavárny v Brně | FoodGou Brno',
@@ -58,7 +58,11 @@ const PAGES = {
   },
   '/kontakt': {
     title: 'Kontakt | FoodGou Brno',
-    description: 'Kontakt na FoodGou Brno a údaje provozovatele po jejich doplnění.',
+    description: 'Kontaktní e-mail FoodGou Brno a odkaz na stránku Provozovatel.',
+  },
+  '/provozovatel': {
+    title: 'Provozovatel | FoodGou Brno',
+    description: 'Identifikace provozovatele služby FoodGou Brno.',
   },
   '/cookies': {
     title: 'Cookies | FoodGou Brno',
