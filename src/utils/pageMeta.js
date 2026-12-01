@@ -149,8 +149,9 @@ export function isNonProductionHost(hostname = typeof location !== 'undefined' ?
   if (!host || host === 'localhost' || host === '127.0.0.1') return true
   if (host.includes('-git-')) return true
   if (host.endsWith('.vercel.app') && host !== 'cheat-eaps.vercel.app') return true
-  // foodgou.cz is attached to Preview branch until cutover; keep noindex until
-  // CANONICAL_ORIGIN switches to https://foodgou.cz (see constants/site.js).
+  // Netlify deploy previews / branch deploys / default site until foodgou.cz cutover.
+  if (host.endsWith('.netlify.app')) return true
+  // foodgou.cz remains noindex until CANONICAL_ORIGIN switches (see constants/site.js).
   if (host === 'foodgou.cz' || host === 'www.foodgou.cz') return true
   return false
 }

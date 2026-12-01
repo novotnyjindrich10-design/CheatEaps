@@ -1,7 +1,7 @@
 /**
  * Jednotný HTTP router pro všechny /api/* cesty.
- * Na Vercelu Hobby běží jako jedna Serverless Function (api/index.js).
- * Zachovává původní URL, metody a handlery.
+ * Vercel: api/index.js · Netlify: netlify/functions/api.mjs
+ * Zachovává původní URL, metody a handlery (Web Fetch Request/Response).
  */
 import { businessHttp } from './businessApplications.js'
 import { communityHttp } from './community.js'

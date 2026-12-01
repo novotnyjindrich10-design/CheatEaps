@@ -6,6 +6,7 @@
  */
 import { timingSafeEqual } from 'node:crypto'
 import { applyAdminAction, createSupabasePromotionStore } from './promotionOrders.js'
+import { isProductionDeploy, protectionBypassConfigured } from './runtimeEnv.js'
 import { authConfig } from './supabaseAuth.js'
 
 const COMGATE_CREATE_URL = 'https://payments.comgate.cz/v1.0/create'
@@ -250,7 +251,7 @@ export async function createComgatePayment(order, options = {}) {
 export function paymentTestMode(env = process.env) {
   const live = String(env.PAYMENTS_LIVE ?? '').trim() === 'true'
   const requested = String(env.PAYMENTS_TEST_MODE ?? '').trim() === 'true'
-  const production = String(env.VERCEL_ENV ?? '').trim() === 'production'
+  const production = isProductionDeploy(env)
   const secret = String(env.PAYMENT_TEST_SECRET ?? '').trim()
   return {
     enabled: requested && !live && !production && secret.length >= 16,
@@ -303,7 +304,7 @@ function storeFor(options) {
  */
 export function mayActivateFromComgate(verified, env = process.env) {
   const config = paymentConfig(env)
-  const production = String(env.VERCEL_ENV ?? '').trim() === 'production'
+  const production = isProductionDeploy(env)
   if (verified.status !== 'paid') return { ok: false, reason: 'not-paid' }
   if (verified.test) {
     if (config.live || production) {
@@ -599,7 +600,7 @@ export async function paymentStatusHttp(request, options = {}) {
   }
   const env = options.env ?? process.env
   const config = paymentConfig(env)
-  const bypassConfigured = Boolean(String(env.VERCEL_AUTOMATION_BYPASS_SECRET ?? '').trim())
+  const bypassConfigured = protectionBypassConfigured(env)
   if (!config.enabled) {
     return json({
       ok: true,

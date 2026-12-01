@@ -1,0 +1,46 @@
+# FOODGOU — Netlify Free (komerční provoz povolen v rámci Free limitů).
+# Vercel zůstává; DNS ve WEDOSu se z této větve nemění.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Preview / branch deploy: noindex (CONTEXT nastaví Netlify).
+  # Produkční indexace až po cutoveru a CANONICAL_ORIGIN=https://foodgou.cz.
+
+[functions]
+  node_bundler = "esbuild"
+  # Bundler stáhne lokální importy; included_files pojistí data/constants pro runtime.
+  included_files = [
+    "src/server/**",
+    "src/constants/**",
+    "src/data/**",
+    "src/utils/**",
+  ]
+
+# Cesta /api/* je v netlify/functions/api.mjs (config.path).
+# SPA fallback — nesmí být force, ať nepřepíše statické prerender soubory.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self), payment=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    X-DNS-Prefetch-Control = "off"
+    Strict-Transport-Security = "max-age=15552000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.openfreemap.org https://*.basemaps.cartocdn.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org https://*.openfreemap.org https://*.basemaps.cartocdn.com https://routing.openstreetmap.de; worker-src 'self' blob:; upgrade-insecure-requests"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

@@ -26,7 +26,7 @@ describe('oddělení sandbox a produkčních plateb', () => {
         PAYMENT_SECRET: 'secret-value-long',
         PAYMENTS_LIVE: 'false',
         PAYMENTS_SANDBOX_OUTBOUND: 'true',
-        VERCEL_ENV: 'production',
+        CONTEXT: 'production',
       }).ok,
       false,
     )

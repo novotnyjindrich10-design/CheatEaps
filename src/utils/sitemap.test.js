@@ -36,9 +36,12 @@ describe('sitemap', () => {
     assert.equal(xml.includes('/podpor-me'), false)
   })
 
-  it('preview build pozná podle VERCEL_ENV', () => {
+  it('preview build pozná podle VERCEL_ENV i Netlify CONTEXT', () => {
     assert.equal(isSearchPreviewBuild({ VERCEL_ENV: 'preview' }), true)
     assert.equal(isSearchPreviewBuild({ VERCEL_ENV: 'production' }), false)
+    assert.equal(isSearchPreviewBuild({ CONTEXT: 'deploy-preview' }), true)
+    assert.equal(isSearchPreviewBuild({ CONTEXT: 'branch-deploy' }), true)
+    assert.equal(isSearchPreviewBuild({ CONTEXT: 'production' }), false)
     assert.equal(isSearchPreviewBuild({}), false)
   })
 

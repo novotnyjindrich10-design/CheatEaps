@@ -47,9 +47,11 @@ function escapeXml(value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** Preview build nesmí soutěžit s produkcí ve vyhledávání. */
+/** Preview / deploy-preview build nesmí soutěžit s produkcí ve vyhledávání. */
 export function isSearchPreviewBuild(env = process.env) {
-  return String(env?.VERCEL_ENV || '').toLowerCase() === 'preview'
+  if (String(env?.VERCEL_ENV || '').toLowerCase() === 'preview') return true
+  const context = String(env?.CONTEXT || '').toLowerCase()
+  return context === 'deploy-preview' || context === 'branch-deploy' || context === 'dev'
 }
 
 export function sitemapXml(urls) {
