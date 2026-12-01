@@ -30,10 +30,12 @@ describe('veřejné texty etapy 1', () => {
     assert.match(source('../components/LegalMissing.jsx'), /CONTACT_EMAIL/)
     for (const text of [privacy, terms]) {
       assert.match(text, /OperatorSlot/)
+      assert.match(text, /Návrh ke schválení/)
       assert.match(text, /není platn|nejsou platn/)
       assert.equal(/\b\d{8}\b/.test(text), false)
       assert.equal(text.includes('@'), false)
     }
+    assert.match(source('../components/LegalMissing.jsx'), /není plátce DPH/)
     assert.match(app, /path="\/ochrana-osobnich-udaju"/)
     assert.match(app, /path="\/obchodni-podminky"/)
     assert.match(privacy, /schválení administrátorem/)

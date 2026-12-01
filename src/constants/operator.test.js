@@ -1,24 +1,25 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { buildInvoiceDraft, buildOrdersCsv } from './invoiceDraft.js'
+import { buildInvoiceDraft, buildOrdersCsv, suggestNextInvoiceNumber } from './invoiceDraft.js'
 import { OPERATOR, operatorIsComplete, presentPrice } from './operator.js'
 
 describe('provozovatel a DPH', () => {
-  it('nemá vymyšlené jméno, IČO, DIČ ani e-mail', () => {
+  it('nemá vymyšlené jméno, IČO, DIČ ani e-mail; DPH je potvrzeně neplátce', () => {
     assert.equal(operatorIsComplete(), false)
     assert.equal(OPERATOR.legalName, '')
     assert.equal(OPERATOR.ico, '')
     assert.equal(OPERATOR.dic, '')
     assert.equal(OPERATOR.email, '')
-    assert.equal(OPERATOR.vatStatus, 'unconfirmed')
+    assert.equal(OPERATOR.vatStatus, 'non-payer')
   })
 
-  it('u nepotvrzeného DPH neoznačí ceníkovou částku za konečnou', () => {
+  it('u neplátce DPH je ceníková částka zároveň konečná', () => {
     const price = presentPrice(199)
     assert.equal(price.catalogAmount, 199)
-    assert.equal(price.finalAmount, null)
-    assert.equal(price.vatStatus, 'unconfirmed')
-    assert.match(price.vatNote, /není potvrzený/)
+    assert.equal(price.finalAmount, 199)
+    assert.equal(price.vatAmount, 0)
+    assert.equal(price.vatStatus, 'non-payer')
+    assert.match(price.vatNote, /není plátce DPH/)
   })
 
   it('spočítá konečnou částku jen pro potvrzený režim a neúplného plátce nechá nepotvrzeného', () => {
@@ -62,9 +63,11 @@ describe('provozovatel a DPH', () => {
       reference: 'CE-TEST',
     })
     assert.equal(draft.validDocument, false)
-    assert.equal(draft.finalAmount, null)
+    assert.equal(draft.finalAmount, 199)
+    assert.equal(draft.vatStatus, 'non-payer')
     assert.match(draft.text, /není účetní ani daňový doklad/)
     assert.match(draft.text, /nejsou doplněné/)
+    assert.match(draft.text, /Konečná částka: 199 Kč/)
 
     const csv = buildOrdersCsv([
       {
@@ -81,6 +84,18 @@ describe('provozovatel a DPH', () => {
     ])
     assert.match(csv, /reference,status,paymentStatus/)
     assert.match(csv, /gateway-test/)
+    assert.match(csv, /non-payer/)
     assert.match(csv, /,yes\n/)
+  })
+
+  it('navrhne další číslo dokladu FG-ROK-NNN bez přepsání existujících', () => {
+    assert.equal(suggestNextInvoiceNumber([], new Date('2026-03-01')), 'FG-2026-001')
+    assert.equal(
+      suggestNextInvoiceNumber(
+        [{ invoiceNumber: 'FG-2026-001' }, { invoiceNumber: 'FG-2026-012' }, { invoiceNumber: 'OTHER' }],
+        new Date('2026-03-01'),
+      ),
+      'FG-2026-013',
+    )
   })
 })

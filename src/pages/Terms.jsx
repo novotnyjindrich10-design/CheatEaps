@@ -9,8 +9,9 @@ export default function Terms() {
     <main className="page legal-page">
       <h1>Obchodní podmínky</h1>
       <p className="deal-warning" role="status">
-        Tohle nejsou platné obchodní podmínky a nejsou právně schválené. Popisují současné chování
-        aplikace. Části označené „Doplní provozovatel“ nejsou hotový smluvní údaj.
+        Návrh ke schválení. Tohle nejsou platné obchodní podmínky a nejsou právně schválené.
+        Popisují současné chování aplikace. Části označené „Doplní provozovatel“ nejsou hotový
+        smluvní údaj.
       </p>
 
       <LegalMissing />
@@ -71,12 +72,15 @@ export default function Terms() {
       <section>
         <h2>Placené služby pro podniky</h2>
         <p className="deal-warning" role="status">
-          Ve veřejné free verzi není placená propagace spuštěná jako hotová služba. Online platba
-          neběží. Níže je popis připraveného ceníku v kódu, ne ostrý prodej.
+          Návrh podmínek placené propagace ke schválení. Ve veřejné free verzi není placená
+          propagace spuštěná jako hotová služba. Online ostrá platba neběží. Níže je popis
+          připraveného ceníku v kódu, ne ostrý prodej.
         </p>
         <p>
           Tahle část popisuje nabídku v aplikaci. Není to hotová smlouva, dokud ji provozovatel a
           právní kontrola nepotvrdí. Hledání restaurací zůstává zdarma a je oddělené od reklamy.
+          Provozovatel není plátce DPH — uvedené částky Start 99 Kč, Plus 199 Kč a Premium 399 Kč
+          za 30 dní jsou konečné.
         </p>
         <ul>
           {BUSINESS_PLANS.map((plan) => {

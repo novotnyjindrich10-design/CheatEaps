@@ -83,6 +83,11 @@ const PAGES = {
     description: 'Nastavení nového hesla k účtu FoodGou.',
     robots: 'noindex',
   },
+  '/potvrzeni-emailu': {
+    title: 'Potvrzení e-mailu | FoodGou Brno',
+    description: 'Potvrzení e-mailové adresy k účtu FoodGou.',
+    robots: 'noindex, nofollow',
+  },
 }
 
 export function metaForPath(pathname) {

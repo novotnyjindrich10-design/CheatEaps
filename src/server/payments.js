@@ -667,10 +667,22 @@ export async function paymentCreateHttp(request, options = {}) {
   if (row.paymentStatus === 'paid') {
     return json({ ok: false, paid: true, error: 'already-paid', message: 'Tato poptávka už je uhrazená.' }, 409)
   }
-  const created = await createComgatePayment(row, {
-    env,
-    fetchImpl: options.fetchImpl ?? fetch,
-  })
+  // Return URL jen naviguje zpět — aktivaci dělá push + /status (interpretPaymentReturn).
+  const site = String(env.PUBLIC_SITE_URL ?? '').trim().replace(/\/$/, '')
+  const accountUrl = site ? `${site}/pro-podniky/ucet` : ''
+  const returnQuery = `ref=${encodeURIComponent(reference)}`
+  const created = await createComgatePayment(
+    {
+      ...row,
+      returnUrl: accountUrl ? `${accountUrl}?payment=return&${returnQuery}` : undefined,
+      cancelUrl: accountUrl ? `${accountUrl}?payment=cancelled&${returnQuery}` : undefined,
+      pendingUrl: accountUrl ? `${accountUrl}?payment=pending&${returnQuery}` : undefined,
+    },
+    {
+      env,
+      fetchImpl: options.fetchImpl ?? fetch,
+    },
+  )
   if (!created.ok) {
     return json({
       ok: false,

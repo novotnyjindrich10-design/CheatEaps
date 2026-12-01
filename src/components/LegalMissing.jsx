@@ -5,7 +5,6 @@ const MISSING = [
   'Jméno nebo název provozovatele',
   'Adresa',
   'IČO, pokud ho provozovatel má',
-  'DIČ a status plátce DPH, pokud se uplatní',
   'Kontaktní e-mail provozovatele (právní správce)',
   'Právní status projektu',
   'Údaje živnosti, pod kterou se má projekt provozovat',
@@ -14,6 +13,10 @@ const MISSING = [
   'Doby uložení účtu, recenzí, hlášení a žádostí podniků',
   'Právní základy zpracování',
   'Seznam zpracovatelů a údaj, jestli jsou mimo EU nebo EHP',
+]
+
+const CONFIRMED = [
+  'Provozovatel není plátce DPH (ceníkové částky Start 99 Kč, Plus 199 Kč a Premium 399 Kč jsou konečné, DPH 0 Kč).',
 ]
 
 export default function LegalMissing() {
@@ -33,6 +36,13 @@ export default function LegalMissing() {
           ? '. Identita provozovatele v konfiguraci je doplněná.'
           : '. Identita provozovatele (jméno, adresa, IČO) v konfiguraci stále chybí a nesmí se odhadovat.'}
       </p>
+      <h3>Potvrzené provozovatelem</h3>
+      <ul>
+        {CONFIRMED.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <h3>Stále chybí</h3>
       <ul>
         {MISSING.map((item) => (
           <li key={item}>{item}</li>

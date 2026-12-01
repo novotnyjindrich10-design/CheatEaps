@@ -33,12 +33,14 @@ V kódu odesílání e-mailu podnikům je natvrdo osobní adresa. Není to zveř
 
 ## Provoz a peníze
 
+- [x] Status DPH: provozovatel **není plátce DPH** (zapsáno v `operator.js` jako `vatStatus: 'non-payer'`; ceník START 99 / PLUS 199 / PREMIUM 399 Kč je konečný)
 - [ ] Rozhodné právo a způsob řešení sporů
 - [ ] Rozsah odpovědnosti za menu, provoz restaurace a nabídky třetích stran
 - [ ] Kdo si smí založit účet
 - [ ] Jestli se dobrovolná podpora vůbec zapne, a pokud ano, ověřený příjemce, podmínky platební služby a souhlas zákonného zástupce
 - [ ] Jestli se ceník pro podniky vůbec začne prodávat
 - [ ] Smlouva, fakturace a označení sponzorovaného výsledku, než se první reklama zapne
+- [ ] Schválení návrhů OP / GDPR / cookies / reklamní podmínky (stránky jsou označené „návrh ke schválení“)
 
 ## Co se nesmí doplnit odhadem
 

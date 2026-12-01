@@ -26,6 +26,7 @@ describe('metadata stránek', () => {
     assert.match(metaForPath('/admin/zadosti').robots, /noindex/)
     assert.match(metaForPath('/prihlaseni').robots, /noindex/)
     assert.match(metaForPath('/registrace').robots, /noindex/)
+    assert.match(metaForPath('/potvrzeni-emailu').robots, /noindex/)
     assert.match(metaForPath('/odmeny').robots, /noindex/)
     assert.match(metaForPath('/oblibene').robots, /noindex/)
     assert.match(metaForPath('/nabidka/isic').robots, /noindex/)

@@ -39,7 +39,12 @@ async function main() {
   })
 
   try {
-    const { renderPublicPage, renderRestaurantPage } = await server.ssrLoadModule('/src/utils/publicHtml.js')
+    const {
+      renderPublicPage,
+      renderRestaurantPage,
+      renderPrivatePage,
+      PRIVATE_PRERENDER_PATHS,
+    } = await server.ssrLoadModule('/src/utils/publicHtml.js')
     const { demoRestaurants } = await server.ssrLoadModule('/src/data/demoRestaurants.js')
 
     const indexable = !isSearchPreviewBuild(process.env)
@@ -54,6 +59,15 @@ async function main() {
       }
     }
 
+    let privateWritten = 0
+    for (const pathname of PRIVATE_PRERENDER_PATHS) {
+      const html = renderPrivatePage(template, pathname)
+      const dir = path.join(outDir, pathname.replace(/^\//, ''))
+      mkdirSync(dir, { recursive: true })
+      writeFileSync(path.join(dir, 'index.html'), html)
+      privateWritten += 1
+    }
+
     let written = 0
     for (const place of demoRestaurants) {
       if (!place?.id) continue
@@ -64,7 +78,9 @@ async function main() {
       written += 1
     }
 
-    console.info(`[foodgo-prerender] ${PUBLIC_PATHS.length} public pages + ${written} restaurant snapshots → ${origin}`)
+    console.info(
+      `[foodgo-prerender] ${PUBLIC_PATHS.length} public + ${privateWritten} private + ${written} restaurant snapshots → ${origin} (indexable=${indexable})`,
+    )
   } finally {
     await server.close()
   }

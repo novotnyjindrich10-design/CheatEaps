@@ -24,7 +24,8 @@ export const OPERATOR = Object.freeze({
   legalName: '',
   ico: '',
   dic: '',
-  vatStatus: 'unconfirmed',
+  // Potvrzeno provozovatelem: není plátce DPH. Identita (jméno, IČO, sídlo) zůstává prázdná.
+  vatStatus: 'non-payer',
   vatRatePercent: null,
   catalogPriceIncludesVat: null,
   street: '',

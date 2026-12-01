@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminNav from '../components/AdminNav'
 import { formatKc } from '../constants/businessPlans'
-import { buildInvoiceDraft, buildOrdersCsv } from '../constants/invoiceDraft'
+import { buildInvoiceDraft, buildOrdersCsv, suggestNextInvoiceNumber } from '../constants/invoiceDraft'
 import { loginPath } from '../utils/authReturn'
 
 function when(value) {
@@ -215,6 +215,7 @@ export default function AdminPromotions() {
           const draft = buildInvoiceDraft(order)
           const expired = order.activated && order.endsAt && checkedAt > 0 && Date.parse(order.endsAt) <= checkedAt
           const placeId = placeIds[order.id] ?? order.placeId ?? ''
+          const suggestedInvoice = suggestNextInvoiceNumber(orders)
           const invoiceNumber = invoiceNo[order.id] ?? order.invoiceNumber ?? ''
           return (
             <article key={order.id} className="admin-card">
@@ -227,13 +228,21 @@ export default function AdminPromotions() {
               </p>
               <p className="admin-private">{order.billingAddress}</p>
               <p>{draft.finalAmount == null ? 'Konečná částka není určená.' : `Konečná částka ${formatKc(draft.finalAmount)}.`} {draft.vatNote}</p>
-              {order.invoiceNumber ? <p>Zapsané číslo dokladu: {order.invoiceNumber}</p> : null}
+              {order.invoiceNumber ? <p>Zapsané číslo dokladu: {order.invoiceNumber}</p> : (
+                <p className="section-desc">Návrh čísla dokladu (zapiš v účetnictví): {suggestedInvoice}</p>
+              )}
               {order.startsAt ? <p>Od {when(order.startsAt)} do {when(order.endsAt)}</p> : null}
               {expired ? <p>Platnost reklamy skončila. Ve výsledcích se už nezvýrazňuje.</p> : null}
+              {!order.placeId ? (
+                <p className="deal-warning" role="status">
+                  Bez ID podniku v katalogu se po ověřené platbě propagace sama nezapne. Doplň place_id a pak Zapnout reklamu.
+                </p>
+              ) : null}
               <label className="admin-note">
                 Číslo dokladu z účetnictví
                 <input
                   value={invoiceNumber}
+                  placeholder={order.invoiceNumber ? '' : suggestedInvoice}
                   maxLength={40}
                   onChange={(event) => setInvoiceNo((current) => ({ ...current, [order.id]: event.target.value }))}
                 />

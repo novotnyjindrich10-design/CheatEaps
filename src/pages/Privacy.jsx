@@ -8,9 +8,10 @@ export default function Privacy() {
     <main className="page legal-page">
       <h1>Zásady ochrany osobních údajů</h1>
       <p className="deal-warning" role="status">
-        Tohle není platný právní text a není právně schválený. Popisuje, co aplikace podle kódu umí.
-        Části označené „Doplní provozovatel“ nejsou hotový údaj. Než se na stránku odkáže jako na
-        informace o zpracování, musí je provozovatel doplnit a nechat text zkontrolovat.
+        Návrh ke schválení. Tohle není platný právní text a není právně schválený. Popisuje, co
+        aplikace podle kódu umí. Části označené „Doplní provozovatel“ nejsou hotový údaj. Než se na
+        stránku odkáže jako na informace o zpracování, musí provozovatel doplnit chybějící údaje a
+        nechat text zkontrolovat.
       </p>
 
       <LegalMissing />

@@ -22,7 +22,8 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-      testMatch: /auth\.mock\.spec\.js/,
+      // Stejný veřejný smoke jako Chromium; auth mock + katalog + mapa + polish.
+      testMatch: /(?:auth\.mock|public|polish|map-immersive|nav-sort|location)\.spec\.js/,
     },
   ],
   webServer: {

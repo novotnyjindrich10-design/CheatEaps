@@ -15,14 +15,14 @@ const PAGES = {
     lead: 'Napiš na e-mail značky. Provozní identitu a sídlo doplní provozovatel, až budou ověřené.',
   },
   cookies: {
-    kicker: 'Cookies',
+    kicker: 'Cookies · návrh ke schválení',
     title: 'Informace o cookies a úložišti',
-    lead: 'FoodGou nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v tvém prohlížeči.',
+    lead: 'FoodGou nepoužívá reklamní ani analytické cookies třetích stran. Některá data zůstávají jen v tvém prohlížeči. Text je návrh a není právně schválený.',
   },
   ads: {
-    kicker: 'Reklama',
+    kicker: 'Reklama · návrh ke schválení',
     title: 'Reklamní zvýraznění',
-    lead: 'Placené umístění je označené textem Sponzorováno. Neovlivňuje hodnocení ani cenu podniku a neobchází tvé filtry.',
+    lead: 'Placené umístění je označené textem Sponzorováno. Neovlivňuje hodnocení ani cenu podniku a neobchází tvé filtry. Text je návrh podmínek placené propagace.',
   },
 }
 
@@ -99,6 +99,10 @@ export default function SiteInfo({ kind = 'about' }) {
 
       {kind === 'cookies' ? (
         <section className="biz-section" aria-labelledby="cookies-list">
+          <p className="deal-warning" role="status">
+            Návrh ke schválení. Cookie lišta se nepřidává, protože analytické a marketingové cookies
+            aplikace nenastavuje.
+          </p>
           <h2 id="cookies-list">Co ukládáme v prohlížeči</h2>
           <ul>
             <li>HttpOnly cookies přihlášení (ce_access / ce_refresh), když se přihlásíš.</li>
@@ -115,18 +119,26 @@ export default function SiteInfo({ kind = 'about' }) {
 
       {kind === 'ads' ? (
         <section className="biz-section" aria-labelledby="ads-rules">
+          <p className="deal-warning" role="status">
+            Návrh podmínek placené propagace ke schválení. Ostrý prodej a ostré platby nejsou zapnuté.
+          </p>
           <h2 id="ads-rules">Jak funguje placené zvýraznění</h2>
           <ul>
             <li>Aktivní propagace má viditelný štítek „Sponzorováno“.</li>
             <li>Zobrazí se jen po ověřené úhradě a zapnutí v administraci, v platném časovém okně.</li>
             <li>Nezaplacená poptávka reklamu nezapne. Testovací platba nesmí aktivovat produkční propagaci.</li>
             <li>Reklama nefalšuje hodnocení ani cenu a neobchází nastavené filtry.</li>
-            <li>Balíčky Start / Plus / Premium jsou jednorázové (typicky 30 dní). Automatické předplatné není.</li>
+            <li>
+              Balíčky Start 99 Kč, Plus 199 Kč a Premium 399 Kč za 30 dní jsou jednorázové.
+              Automatické předplatné není. Provozovatel není plátce DPH.
+            </li>
           </ul>
           <p>
             <Link to="/pro-podniky">Poptávka propagace</Link>
             {' · '}
             <Link to="/pro-podniky/ucet">Stav poptávky</Link>
+            {' · '}
+            <Link to="/obchodni-podminky">Obchodní podmínky</Link>
           </p>
         </section>
       ) : null}

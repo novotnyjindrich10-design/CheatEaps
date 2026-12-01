@@ -35,6 +35,7 @@ const env = {
   PAYMENTS_LIVE: 'false',
   PAYMENTS_SANDBOX_OUTBOUND: 'true',
   VERCEL_ENV: 'preview',
+  PUBLIC_SITE_URL: 'https://preview.example.test',
 }
 
 function payload(overrides = {}) {
@@ -293,6 +294,7 @@ describe('testovací potvrzení platby', () => {
 
     const store = createMemoryPromotionStore()
     const order = await (await postOrder(store, payload({ email: 'comgate-create@example.com' }))).json()
+    let createBody = ''
     const response = await paymentCreateHttp(
       new Request('https://cheapeats.local/api/payments/create', {
         method: 'POST',
@@ -302,15 +304,23 @@ describe('testovací potvrzení platby', () => {
       {
         env,
         store,
-        fetchImpl: async () => ({
-          ok: true,
-          text: async () => 'code=0&message=OK&transId=XYZ&redirect=https%3A%2F%2Fpayments.comgate.cz%2Fpay%2Fxyz',
-        }),
+        fetchImpl: async (_url, init) => {
+          createBody = String(init?.body || '')
+          return {
+            ok: true,
+            text: async () => 'code=0&message=OK&transId=XYZ&redirect=https%3A%2F%2Fpayments.comgate.cz%2Fpay%2Fxyz',
+          }
+        },
       },
     )
     const body = await response.json()
     assert.equal(response.status, 200)
     assert.equal(body.redirect, 'https://payments.comgate.cz/pay/xyz')
     assert.equal(body.paid, false)
+    assert.match(createBody, /url_paid=/)
+    assert.match(createBody, /url_cancelled=/)
+    assert.match(createBody, /url_pending=/)
+    assert.match(createBody, /pro-podniky%2Fucet/)
+    assert.match(createBody, /payment%3Dreturn/)
   })
 })

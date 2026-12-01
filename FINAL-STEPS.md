@@ -99,10 +99,10 @@ Kontrola: `node scripts/check-domain-readiness.mjs`
 ### Musí provozovatel
 
 1. **Resend Verify** — [resend.com/domains](https://resend.com/domains) → `foodgou.cz` → **Verify**. Pak Preview `EMAIL_FROM=FoodGou <noreply@foodgou.cz>` + `npm run preview:auth-smtp` (vyžaduje `SUPABASE_ACCESS_TOKEN` z [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens)).
-2. **Právní texty** — schválit OP / GDPR / kontakt; v `.env` / Vercel nastav `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení (`legal-approval`).
-3. **Provozovatel** — doplnit `src/constants/operator.js` (jméno, IČO, sídlo, e-mail, DPH). Bez toho fakturační podklad i právní stránky zůstávají neúplné.
-4. **Vlastní doména na Production** — po cutoveru odstraň gitBranch u `foodgou.cz`, nastav Production `PUBLIC_SITE_URL=https://foodgou.cz`.
-5. **Comgate** — KYC, sandbox E2E, teprve potom výslovně `PAYMENTS_LIVE`.
+2. **Právní texty** — schválit návrhy OP / GDPR / cookies / reklamní podmínky; v `.env` / Vercel nastav `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení (`legal-approval`).
+3. **Provozovatel** — doplnit `src/constants/operator.js` (jméno, IČO, sídlo, e-mail). **DPH je už `non-payer`.** Bez identity zůstává fakturační podklad neúplný.
+4. **Vlastní doména na Production** — přesný postup: `docs/FOODGO_PRODUCTION_CUTOVER.md` (záloha → migrace → env → SEO cutover).
+5. **Comgate** — KYC, sandbox E2E (return URL už kód nastaví z `PUBLIC_SITE_URL`), teprve potom výslovně `PAYMENTS_LIVE`.
 6. **Produkční Supabase** — Auth redirects; migrace SQL jen po záloze a schválení.
 7. **Merge** `foodgo-launch-preview` → `main` jen na výslovný pokyn.
 

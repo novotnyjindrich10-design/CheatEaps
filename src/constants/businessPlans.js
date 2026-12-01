@@ -21,9 +21,10 @@ export const SETUP_TIME = {
 
 /** Co musí provozovatel ještě potvrdit, než z poptávky vznikne smlouva a faktura. */
 export const ORDER_GAPS = [
-  'Obchodní podmínky na stránce /obchodni-podminky ještě nejsou právně schválené. Poptávka z nich smlouvu nedělá.',
+  'Obchodní podmínky na stránce /obchodni-podminky jsou návrh ke schválení. Poptávka z nich smlouvu nedělá.',
   'Zásady ochrany osobních údajů na stránce /ochrana-osobnich-udaju ještě nemají doplněnou identitu správce.',
-  'Online platba není zapojená. Z této stránky se nic nestrhává a poptávka reklamu nezapne.',
+  'Online ostrá platba není zapojená. Z této stránky se nic nestrhává a poptávka reklamu nezapne.',
+  'Provozovatel není plátce DPH. Ceníkové částky jsou konečné (Start 99 Kč, Plus 199 Kč, Premium 399 Kč za 30 dní).',
   'Období se samo neobnovuje. Po jeho konci propagace nepokračuje.',
 ]
 

@@ -5,6 +5,21 @@
 import { formatKc } from './businessPlans.js'
 import { OPERATOR, operatorAddress, operatorIsComplete, presentPrice } from './operator.js'
 
+/**
+ * Návrh interního čísla dokladu FG-ROK-NNN podle už zapsaných čísel.
+ * Web doklad nevystavuje — číslo se musí zapsat v účetnictví a pak do administrace.
+ */
+export function suggestNextInvoiceNumber(orders = [], now = new Date()) {
+  const year = now.getFullYear()
+  const pattern = new RegExp(`^FG-${year}-(\\d{3,})$`)
+  let max = 0
+  for (const order of orders) {
+    const match = String(order?.invoiceNumber || '').trim().match(pattern)
+    if (match) max = Math.max(max, Number(match[1]))
+  }
+  return `FG-${year}-${String(max + 1).padStart(3, '0')}`
+}
+
 export function buildInvoiceDraft(order, source = OPERATOR) {
   const operator = source || OPERATOR
   const amount = Number(order?.amount)
@@ -12,10 +27,14 @@ export function buildInvoiceDraft(order, source = OPERATOR) {
   const complete = operatorIsComplete(operator)
   const lines = [
     'PODKLAD K RUČNÍ FAKTUŘE',
-    'Toto není účetní ani daňový doklad. Web fakturu nevystavuje, nečísluje a úhradu nepotvrzuje.',
+    'Toto není účetní ani daňový doklad. Web fakturu nevystavuje a úhradu nepotvrzuje.',
     'Číslo dokladu, datum a odeslání doplní provozovatel ve svém účetnictví a pak je zapíše do administrace.',
+    'Provozovatel není plátce DPH — na dokladu neuvádět DPH ani DIČ dodavatele.',
     '',
   ]
+  if (order?.invoiceNumber) {
+    lines.push(`Navrhované / zapsané číslo dokladu: ${String(order.invoiceNumber).trim()}`)
+  }
   if (!complete) {
     lines.push('Údaje provozovatele nejsou doplněné. Chybí jméno nebo název, IČO, sídlo nebo e-mail. Podklad zatím nelze použít jako předlohu faktury.')
   } else {

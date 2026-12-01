@@ -101,6 +101,7 @@ function App() {
             <Route path="/kontakt" element={<SiteInfo kind="contact" />} />
             <Route path="/cookies" element={<SiteInfo kind="cookies" />} />
             <Route path="/reklamni-zvyrazneni" element={<SiteInfo kind="ads" />} />
+            <Route path="/admin" element={<Navigate to="/admin/zadosti" replace />} />
             <Route path="/admin/zadosti" element={<AdminApplications />} />
             <Route path="/admin/propagace" element={<AdminPromotions />} />
             <Route path="/admin/podniky" element={<AdminPlaces />} />

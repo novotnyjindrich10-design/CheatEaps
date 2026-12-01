@@ -24,7 +24,7 @@ Tajné hodnoty do chatu ani do gitu nepatří.
 | Admin CSV export + podklad faktury | Ano |
 | SQL `promotion-orders.sql` + `promotion-owners.sql` | Připraveno, **neaplikováno** |
 | Ostrá sandbox transakce u Comgate | **Ne** |
-| OPERATOR / právní texty | **Prázdné — blokuje launch:check** |
+| OPERATOR / právní texty | Identita prázdná (blokuje launch:check); DPH = neplátce; právní stránky = návrh ke schválení |
 
 ---
 
@@ -184,10 +184,10 @@ Secret platební brány do databáze nepiš.
 
 ## Fakturace (stručně)
 
-- Admin → podklad text + **Stáhnout CSV pro účetní**  
+- Admin → podklad text + **Stáhnout CSV pro účetní** + návrh čísla `FG-ROK-NNN`  
 - Doporučení: jednoduché české účetnictví (např. iDoklad / Fakturoid / Účto) — jedna služba, vystavuješ ty; do adminu jen zapíšeš číslo dokladu (`invoice` akce).  
 - `gateway-test` v CSV = test, neostrá tržba.  
-- Bez OPERATOR/DPH se částka neoznačuje za konečnou.
+- DPH: provozovatel **není plátce** → ceník START 99 / PLUS 199 / PREMIUM 399 Kč je konečný. Identita provozovatele (jméno, IČO, sídlo) musí být doplněná před ostrými doklady.
 
 ## Resend (stručně)
 
