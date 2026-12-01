@@ -21,9 +21,6 @@ export function buildApprovalEmail({ businessName, placeUrl, ownerEmail }) {
     `máme radost — podnik „${name}“ je teď zveřejněný na FoodGou Brno.`,
     'Lidé, kteří u nás hledají, kde se dobře najíst, ho můžou najít ve výsledcích a na stránce podniku.',
   ]
-  if (url) {
-    bodyLines.push(`Přímý odkaz na veřejný profil: ${url}`)
-  }
   bodyLines.push(
     `Když budete chtít cokoli upravit (popis, fotku, údaje), napište nám na ${CONTACT_EMAIL}.`,
     'Děkujeme, že jste s námi.',
@@ -33,6 +30,7 @@ export function buildApprovalEmail({ businessName, placeUrl, ownerEmail }) {
     title: 'Váš podnik je nyní na FoodGou',
     preheader: 'Profil je zveřejněný v katalogu',
     bodyLines,
+    cta: url ? { label: 'Otevřít profil podniku', url } : null,
   })
   return {
     to,

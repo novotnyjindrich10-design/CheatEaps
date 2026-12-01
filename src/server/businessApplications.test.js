@@ -153,6 +153,8 @@ describe('API žádostí o podnik', () => {
       placeUrl: 'http://localhost/restaurant/test',
     })
     assert.equal(letter.subject, 'Váš podnik je nyní na FoodGou!')
+    assert.match(letter.html, /Otevřít profil podniku/)
+    assert.match(letter.html, /http:\/\/localhost\/restaurant\/test/)
     const result = await sendBusinessApprovalEmail(
       { businessName: 'Test', ownerEmail: 'a@b.cz', placeUrl: 'http://x/restaurant/test' },
       {},

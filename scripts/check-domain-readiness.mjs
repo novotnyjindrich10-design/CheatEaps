@@ -113,7 +113,7 @@ const report = {
     fromProbeStatus: resendFrom.status,
     note: resendFrom.note,
     nextStep: resendFrom.verified
-      ? 'Nastav EMAIL_FROM=FoodGou <noreply@foodgou.cz> a npm run preview:auth-smtp'
+      ? 'EMAIL_FROM na foodgou.cz je OK. Doplň SUPABASE_ACCESS_TOKEN a spusť npm run preview:auth-smtp'
       : 'Otevři https://resend.com/domains → foodgou.cz → Verify',
   },
   emailReadyForNonOwnerRecipients: Boolean(resendFrom.verified),

@@ -8,7 +8,7 @@ import { existsSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const TO = 'foodgocz@gmail.com'
-const FROM = 'FoodGo <onboarding@resend.dev>'
+const FROM = 'FoodGou <noreply@foodgou.cz>'
 const envPath = resolve('.env')
 const example = resolve('.env.example')
 

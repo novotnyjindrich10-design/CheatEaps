@@ -4,8 +4,7 @@
  *   SUPABASE_ACCESS_TOKEN  — https://supabase.com/dashboard/account/tokens
  *   RESEND_API_KEY         — Resend → API Keys
  * Volitelně:
- *   EMAIL_FROM             — výchozí FoodGou <onboarding@resend.dev>
- *                            po ověření domény: FoodGou <noreply@foodgou.cz>
+ *   EMAIL_FROM             — FoodGou <noreply@foodgou.cz> (Verified doména)
  *
  *   node scripts/configure-preview-auth-smtp.mjs
  *
@@ -49,7 +48,7 @@ function loadEnvFile(path) {
 const fileEnv = { ...loadEnvFile(resolve('.env')), ...loadEnvFile(resolve('.env.local')) }
 const token = String(process.env.SUPABASE_ACCESS_TOKEN || fileEnv.SUPABASE_ACCESS_TOKEN || '').trim()
 const resendKey = String(process.env.RESEND_API_KEY || fileEnv.RESEND_API_KEY || '').trim()
-const emailFrom = String(process.env.EMAIL_FROM || fileEnv.EMAIL_FROM || 'FoodGou <onboarding@resend.dev>').trim()
+const emailFrom = String(process.env.EMAIL_FROM || fileEnv.EMAIL_FROM || 'FoodGou <noreply@foodgou.cz>').trim()
 const projectRef = String(process.env.SUPABASE_PROJECT_REF || PREVIEW_REF).trim()
 
 if (projectRef === PRODUCTION_REF || projectRef.includes(PRODUCTION_REF)) {

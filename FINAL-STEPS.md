@@ -36,22 +36,13 @@ Tajné hodnoty sem nepatří.
 | Produkční DB | Nedotčená |
 | `main` | Nemergováno |
 
-### Resend trial a vlastní doména
+### Resend a vlastní doména
 
-S `EMAIL_FROM=FoodGou <onboarding@resend.dev>` Resend doručí spolehlivě jen na **e-mail přihlášený v Resend účtu** (`novotnyjindrich10@gmail.com`). Trial se neobchází.
+`foodgou.cz` je v Resendu **Verified**. Preview `EMAIL_FROM=FoodGou <noreply@foodgou.cz>`. Kontakt / Reply-To zůstává `foodgocz@gmail.com`.
 
-**Aktuální stav `foodgou.cz` (audit):** DNS záznamy Resend (DKIM / SPF / DMARC) už existují, ale Resend API stále vrací `The foodgou.cz domain is not verified`. Dokud není stav **Verified**, `EMAIL_FROM` zůstává na `onboarding@resend.dev` a Auth maily na cizí schránky neodejdou spolehlivě.
+**Zbývá Auth SMTP (foodgo-preview):** bez `SUPABASE_ACCESS_TOKEN` agent SMTP nenastaví. Minimální postup A/B: `docs/FOODGO_EMAIL_GO_LIVE.md`. Pak `npm run preview:auth-smtp` nebo Dashboard SMTP + české šablony + redirecty `/nove-heslo` a `/potvrzeni-emailu` (Preview alias + `foodgou.cz`).
 
-Minimální ruční kroky:
-
-1. Otevři [Resend Domains](https://resend.com/domains) → doména `foodgou.cz` → **Verify** (nebo Add domain + Verify).
-2. Počkej na stav **Verified**. Dokud není, `EMAIL_FROM` neměň.
-3. Pak nastav Preview env: `EMAIL_FROM=FoodGou <noreply@foodgou.cz>` (`npx vercel env add EMAIL_FROM preview --git-branch foodgo-launch-preview`).
-4. Do `.env` doplň `SUPABASE_ACCESS_TOKEN` z [Supabase Access Tokens](https://supabase.com/dashboard/account/tokens) a spusť `npm run preview:auth-smtp` (SMTP + české šablony + redirecty `/nove-heslo` a `/potvrzeni-emailu`).
-5. `INQUIRY_TO_EMAIL` a Reply-To nech `foodgocz@gmail.com`.
-6. Pošli zkušební registraci, obnovu hesla a poptávku na schránku mimo trial omezení a ověř doručení ve schránce. Přijetí API není doručení.
-
-Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
+Po SMTP: registrace / potvrzení / resend / obnova hesla / změna e-mailu + ruční kontrola doručení ve schránce. **API accepted ≠ doručení.**
 
 ---
 
@@ -72,12 +63,12 @@ Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 
 ## Ty osobně (ke kompletnímu Auth E2E na Preview)
 
-1. (Volitelně) SQL `supabase/preview-fix-business-grants.sql` v foodgo-preview.
-2. Registrace s **přesně e-mailem Resend účtu**.
-3. Potvrď odkaz → přihlášení → Zapomenuté heslo.
+1. SMTP foodgo-preview dle `docs/FOODGO_EMAIL_GO_LIVE.md` (A token nebo B dashboard).
+2. (Volitelně) SQL `supabase/preview-fix-business-grants.sql` v foodgo-preview.
+3. Registrace na kontrolovanou schránku (např. `foodgocz@gmail.com`) → potvrzení → resend → obnova hesla → změna e-mailu.
 4. V SQL **jen** foodgo-preview:  
    `update public.profiles set is_admin = true where email = '<tvůj test>';`
-5. UI: `/admin`, `/pro-podniky` (žádost + poptávka).
+5. UI: `/admin`, `/pro-podniky` (žádost + poptávka). Ověř doručení ve schránce (ne jen Resend API).
 
 ---
 
@@ -91,14 +82,14 @@ Gmail (`foodgocz@gmail.com`) je kontakt / Reply-To, ne neověřený From.
 | DNS `www` CNAME | `*.vercel-dns-017.com` |
 | HTTPS cert (LE) | platný do **2027-02-28**, CN `foodgou.cz` / `www.foodgou.cz` |
 | Resend DKIM/SPF/DMARC DNS | přítomné |
-| Resend **Verified** | **NE** — API stále `domain is not verified` |
-| `EMAIL_FROM` Preview | zůstává trial `onboarding@resend.dev` |
+| Resend **Verified** | **ANO** (2026-12-01) |
+| `EMAIL_FROM` Preview | `FoodGou <noreply@foodgou.cz>` |
 
 Kontrola: `node scripts/check-domain-readiness.mjs`
 
 ### Musí provozovatel
 
-1. **Resend Verify** — [resend.com/domains](https://resend.com/domains) → `foodgou.cz` → **Verify**. Pak Preview `EMAIL_FROM=FoodGou <noreply@foodgou.cz>` + `npm run preview:auth-smtp` (vyžaduje `SUPABASE_ACCESS_TOKEN` z [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens)).
+1. **Auth SMTP foodgo-preview** — `docs/FOODGO_EMAIL_GO_LIVE.md` (token + `npm run preview:auth-smtp`, nebo Dashboard). Preview `EMAIL_FROM` už je `FoodGou <noreply@foodgou.cz>`.
 2. **Právní texty** — schválit návrhy OP / GDPR / cookies / reklamní podmínky; v `.env` / Vercel nastav `OPERATOR_LEGAL_APPROVED=1` až po skutečném schválení (`legal-approval`).
 3. **Provozovatel** — doplnit `src/constants/operator.js` (jméno, IČO, sídlo, e-mail). **DPH je už `non-payer`.** Bez identity zůstává fakturační podklad neúplný.
 4. **Vlastní doména na Production** — přesný postup: `docs/FOODGO_PRODUCTION_CUTOVER.md` (záloha → migrace → env → SEO cutover).

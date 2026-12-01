@@ -1,0 +1,282 @@
+[
+    {
+        "Provider":  "google",
+        "Name":  "foodgou.cz",
+        "Type":  "NS",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "2:ns.wedos.eu. | 2:ns.wedos.com. | 2:ns.wedos.net. | 2:ns.wedos.cz. | 46:ns 13 2 3600 1799196308 1796057196 64512 foodgou.cz. 7NtmAMTYw68CpmWeLzr5KgLuhA+SwLoqeOfvEIVzpaAYfh7miy2iVxyEv+zWZKW7Jtc5e1m/jhxF1Okq2QamPg==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "foodgou.cz",
+        "Type":  "NS",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "2:ns.wedos.cz. | 2:ns.wedos.eu. | 2:ns.wedos.com. | 2:ns.wedos.net. | 46:NS 13 2 3600 1799196308 1796057196 64512 foodgou.cz. 7NtmAMTYw68CpmWeLzr5KgLuhA+SwLoqeOfvEIVzpaAYfh7miy2iVxyEv+zWZKW7Jtc5e1m/jhxF1Okq2QamPg==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "foodgou.cz",
+        "Type":  "A",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "1:216.198.79.1 | 1:64.29.17.1 | 46:a 13 2 300 1799196308 1796057196 64512 foodgou.cz. ep12PXrVjYQTXx076Png8yZuXYzY/LSgDC0zuzuvzcTfulllG5KyxW29bF8Obyw7NDo/iNP6vSAhxvSYIxojag==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "foodgou.cz",
+        "Type":  "A",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "1:64.29.17.1 | 1:216.198.79.1 | 46:A 13 2 300 1799196308 1796057196 64512 foodgou.cz. ep12PXrVjYQTXx076Png8yZuXYzY/LSgDC0zuzuvzcTfulllG5KyxW29bF8Obyw7NDo/iNP6vSAhxvSYIxojag==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 50:1 0 0 - VFV9IUAEBII76DF22CPD1PH6SKSCHMS6 A NS SOA RRSIG DNSKEY NSEC3PARAM"
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 46:SOA 13 2 3600 1799196308 1796057196 64512 foodgou.cz. ua/HNaVmRuOlAmvtBSmkriGrUJiWtGLE4W27A7BtpZYXKC6ABFCh9zdDqkRt66hKmOcwZFuH2mo1GDS3l/9niw=="
+    },
+    {
+        "Provider":  "google",
+        "Name":  "www.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:94dbddd58dee40c0.vercel-dns-017.com. | 46:cname 13 3 300 1799196308 1796057196 64512 foodgou.cz. rqDFNi/xD31gdeFvoW2NrvVeGs6SAge4dUDaniCAeIFvDeXVckiWkH9lwx6OGquimIDO86KXxlbpcGbZ7pIF3w==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "www.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:94dbddd58dee40c0.vercel-dns-017.com. | 46:CNAME 13 3 300 1799196308 1796057196 64512 foodgou.cz. rqDFNi/xD31gdeFvoW2NrvVeGs6SAge4dUDaniCAeIFvDeXVckiWkH9lwx6OGquimIDO86KXxlbpcGbZ7pIF3w==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "resend._domainkey.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "16:p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDFTYwfZDUuOnavA/kPHakXJRYa15bOtKN2i3dPHxRKNoFhJbYtcXEa+jL2Ui9vLUXfX2L6dr9kkXLjCzkLHOf/Ztozx4pGb2gHSXNwixtkA99WyP1vo/RQIZvXCDUbg+wlONQA57PvMqRFC9nj4zH4KcPRkOtfrf3lNIZjofMYtQIDAQAB | 46:txt 13 4 300 1799196308 1796057196 64512 foodgou.cz. K32iLlYcjEfKbeYf3bPu6RsoZKBFD9KwPkWABO2SZzUt/6O3oOoQIZcJFslz0RmxuD+1cx6xz9LaHD1Ywd6Kig==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "resend._domainkey.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "16:\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDFTYwfZDUuOnavA/kPHakXJRYa15bOtKN2i3dPHxRKNoFhJbYtcXEa+jL2Ui9vLUXfX2L6dr9kkXLjCzkLHOf/Ztozx4pGb2gHSXNwixtkA99WyP1vo/RQIZvXCDUbg+wlONQA57PvMqRFC9nj4zH4KcPRkOtfrf3lNIZjofMYtQIDAQAB\" | 46:TXT 13 4 300 1799196308 1796057196 64512 foodgou.cz. K32iLlYcjEfKbeYf3bPu6RsoZKBFD9KwPkWABO2SZzUt/6O3oOoQIZcJFslz0RmxuD+1cx6xz9LaHD1Ywd6Kig==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "rsend.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:rsend-euw1.forge.rmta.net. | 46:cname 13 3 300 1799196308 1796057196 64512 foodgou.cz. hLXbu8/Dpju7hcjiaXnqrefErZYD2QX8ZjgTaFTHCPDbpGwTYKKJaCoNI+15xzCWYYadSXOYk7N1jYQiGbXVYA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "rsend.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:rsend-euw1.forge.rmta.net. | 46:CNAME 13 3 300 1799196308 1796057196 64512 foodgou.cz. hLXbu8/Dpju7hcjiaXnqrefErZYD2QX8ZjgTaFTHCPDbpGwTYKKJaCoNI+15xzCWYYadSXOYk7N1jYQiGbXVYA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "send.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:send.forge.rmta.net. | 46:cname 13 3 300 1799196308 1796057196 64512 foodgou.cz. m1MdQaBNrRAzzmRkhLs2NIi24TQZW6i5SP1D6ECQpzEWk7gY2RisF+zi96h1zRWlhn5BUF7km0qjZ1z6zohifA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "send.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "5:send.forge.rmta.net. | 46:CNAME 13 3 300 1799196308 1796057196 64512 foodgou.cz. m1MdQaBNrRAzzmRkhLs2NIi24TQZW6i5SP1D6ECQpzEWk7gY2RisF+zi96h1zRWlhn5BUF7km0qjZ1z6zohifA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "_dmarc.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "16:v=DMARC1; p=none; | 46:txt 13 3 300 1799196308 1796057196 64512 foodgou.cz. U06tTWHuR1LdjQt4l6X1Ied67kHEE/5AsZ586X13N5de6/FrirWfv0QnggDfMrH3NtnDtOfNMy0yoJ+ClD15eA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "_dmarc.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "16:\"v=DMARC1; p=none;\" | 46:TXT 13 3 300 1799196308 1796057196 64512 foodgou.cz. U06tTWHuR1LdjQt4l6X1Ied67kHEE/5AsZ586X13N5de6/FrirWfv0QnggDfMrH3NtnDtOfNMy0yoJ+ClD15eA==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "resend._domainkey.foodgou.cz.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 50:1 0 0 - VFV9IUAEBII76DF22CPD1PH6SKSCHMS6 A NS SOA RRSIG DNSKEY NSEC3PARAM"
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "resend._domainkey.foodgou.cz.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 46:SOA 13 2 3600 1799196308 1796057196 64512 foodgou.cz. ua/HNaVmRuOlAmvtBSmkriGrUJiWtGLE4W27A7BtpZYXKC6ABFCh9zdDqkRt66hKmOcwZFuH2mo1GDS3l/9niw=="
+    },
+    {
+        "Provider":  "google",
+        "Name":  "rsend.foodgou.cz.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 50:1 0 0 - VFV9IUAEBII76DF22CPD1PH6SKSCHMS6 A NS SOA RRSIG DNSKEY NSEC3PARAM"
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "rsend.foodgou.cz.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 46:SOA 13 2 3600 1799196308 1796057196 64512 foodgou.cz. ua/HNaVmRuOlAmvtBSmkriGrUJiWtGLE4W27A7BtpZYXKC6ABFCh9zdDqkRt66hKmOcwZFuH2mo1GDS3l/9niw=="
+    },
+    {
+        "Provider":  "google",
+        "Name":  "send.foodgou.cz.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 50:1 0 0 - VFV9IUAEBII76DF22CPD1PH6SKSCHMS6 A NS SOA RRSIG DNSKEY NSEC3PARAM"
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "send.foodgou.cz.foodgou.cz",
+        "Type":  "CNAME",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 46:SOA 13 2 3600 1799196308 1796057196 64512 foodgou.cz. ua/HNaVmRuOlAmvtBSmkriGrUJiWtGLE4W27A7BtpZYXKC6ABFCh9zdDqkRt66hKmOcwZFuH2mo1GDS3l/9niw=="
+    },
+    {
+        "Provider":  "google",
+        "Name":  "_dmarc.foodgou.cz.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 50:1 0 0 - VFV9IUAEBII76DF22CPD1PH6SKSCHMS6 A NS SOA RRSIG DNSKEY NSEC3PARAM"
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "_dmarc.foodgou.cz.foodgou.cz",
+        "Type":  "TXT",
+        "Status":  3,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "(none)",
+        "Authority":  "6:ns.wedos.com. wedos.wedos.com. 2026113009 3600 1800 1814400 3600 | 46:SOA 13 2 3600 1799196308 1796057196 64512 foodgou.cz. ua/HNaVmRuOlAmvtBSmkriGrUJiWtGLE4W27A7BtpZYXKC6ABFCh9zdDqkRt66hKmOcwZFuH2mo1GDS3l/9niw=="
+    },
+    {
+        "Provider":  "google",
+        "Name":  "foodgou.cz",
+        "Type":  "DS",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "43:33701 13 2 955E0F9DECCCA230F592470655E55342EAC09EC7D684D2653C7692C52A632EF9 | 46:ds 13 2 3600 1797268643 1796053643 6157 cz. xbPDeg+71GJ9gaIy7/cfaKOZTJdZq3gYvIDkeSv+3Inm30pEkdfd0W7ndp+bRfKEpAJtaXxIqbCylQWXbjh4+w==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "foodgou.cz",
+        "Type":  "DS",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "43:33701 13 2 955e0f9deccca230f592470655e55342eac09ec7d684d2653c7692c52a632ef9 | 46:DS 13 2 3600 1797268643 1796053643 6157 cz. xbPDeg+71GJ9gaIy7/cfaKOZTJdZq3gYvIDkeSv+3Inm30pEkdfd0W7ndp+bRfKEpAJtaXxIqbCylQWXbjh4+w==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "google",
+        "Name":  "foodgou.cz",
+        "Type":  "DNSKEY",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "48:257 3 13 Ti89rluEoSAipw8vrWgB619a09vCqjXZMEAsJMHJjoDKSjw+2Jm8Vxz/Lo9SUf4hpfo/x+bOnMp23itXTJyt2A== | 48:256 3 13 3fq16DY8Gp9Vj7RxXRq5kINtbsjGv5R/sOzlxm3qwBNMaBly8fxsfJB5djavm+vMp7QtaKB85GBsXx3hDnOHRw== | 46:dnskey 13 2 1800 1799196308 1796057196 64512 foodgou.cz. Aife0Fyc6A01myjxVUeP6yQjky75rQrvY44mroI7H2T67l+6sO4Pk89/3CBQP4Gnsb268xxdLbfz4OWCDmDFvg== | 46:dnskey 13 2 1800 1799196308 1796057196 33701 foodgou.cz. 83o7bSoLhzfGiGcVSw5uRuVs1TM8gpOIwFzRwQJbPuED2MSve/ZAzLpTHb90rwwpmKqoRtIoKhXswzCnEHr+pQ==",
+        "Authority":  ""
+    },
+    {
+        "Provider":  "cloudflare",
+        "Name":  "foodgou.cz",
+        "Type":  "DNSKEY",
+        "Status":  0,
+        "AD":  true,
+        "CD":  false,
+        "Answer":  "48:256 3 13 3fq16DY8Gp9Vj7RxXRq5kINtbsjGv5R/sOzlxm3qwBNMaBly8fxsfJB5djavm+vMp7QtaKB85GBsXx3hDnOHRw== | 48:257 3 13 Ti89rluEoSAipw8vrWgB619a09vCqjXZMEAsJMHJjoDKSjw+2Jm8Vxz/Lo9SUf4hpfo/x+bOnMp23itXTJyt2A== | 46:DNSKEY 13 2 1800 1799196308 1796057196 33701 foodgou.cz. 83o7bSoLhzfGiGcVSw5uRuVs1TM8gpOIwFzRwQJbPuED2MSve/ZAzLpTHb90rwwpmKqoRtIoKhXswzCnEHr+pQ== | 46:DNSKEY 13 2 1800 1799196308 1796057196 64512 foodgou.cz. Aife0Fyc6A01myjxVUeP6yQjky75rQrvY44mroI7H2T67l+6sO4Pk89/3CBQP4Gnsb268xxdLbfz4OWCDmDFvg==",
+        "Authority":  ""
+    }
+]
