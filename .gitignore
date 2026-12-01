@@ -44,3 +44,6 @@ blob-report/
 docs/polish-screenshots/
 tmp-sync-compare/
 tmp/
+
+# Local Netlify folder
+.netlify

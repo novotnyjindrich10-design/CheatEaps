@@ -44,23 +44,33 @@ Do allow listu foodgo-preview přidej Netlify URL:
 `https://<site>.netlify.app/nove-heslo` a `/potvrzeni-emailu` (+ deploy-preview vzory dle potřeby).  
 Site URL může zůstat Preview Vercel, dokud nepřepneš; nebo nastav Netlify URL jen pro test.
 
+## Testovací site (už vytvořený)
+
+| Položka | Hodnota |
+| --- | --- |
+| Site | `foodgou-netlify-test` |
+| Admin | https://app.netlify.com/projects/foodgou-netlify-test |
+| Draft alias | https://foodgo-netlify-test--foodgou-netlify-test.netlify.app |
+| Ochrana | Netlify team login (anonymní HTTP → 401) |
+
 ## CLI
 
 ```bash
 npm i -D netlify-cli
-npx netlify login   # otevře prohlížeč — potvrď jen přihlášení
-npx netlify init    # napoj Git repo / vytvoř site (Free)
+npx netlify login
+npx netlify link   # už napojeno na foodgou-netlify-test
 npx netlify deploy --build --alias foodgo-netlify-test
+node scripts/list-env-keys-for-netlify.mjs
+# Preview Supabase klíče nastav ručně (lokální .env má produkční ref — skript ho blokuje)
 ```
 
-## Ruční kroky (agent neudělá bez tebe)
+## Ruční kroky (zbývá)
 
-1. Přihlášení do Netlify (`netlify login`).  
-2. Vytvoření / link site + env hodnoty.  
-3. Password protection na Deploy Preview.  
-4. Supabase Auth redirecty na Netlify host.  
-5. DNS cutover WEDOS → Netlify **až po schválení** (ne teď).  
-6. Vercel zatím ponechat.
+1. Do Netlify env doplnit **foodgo-preview** `SUPABASE_URL` + anon + service role (ne produkční ref).  
+2. Supabase Auth redirecty: Netlify draft `/nove-heslo` a `/potvrzeni-emailu`.  
+3. Volitelně Site password navíc k team loginu.  
+4. DNS cutover WEDOS → Netlify **až po schválení** (ne teď).  
+5. Vercel zatím ponechat.
 
 ## Ověření
 
