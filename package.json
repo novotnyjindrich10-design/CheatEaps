@@ -23,7 +23,6 @@
     "data:osm-coords": "node scripts/fetch-osm-coords.mjs && node scripts/generate-place-coordinates.mjs",
     "data:coordinates": "node scripts/generate-place-coordinates.mjs",
     "data:official-photos": "node scripts/scan-official-photos.mjs",
-    "data:food-photo-pilot": "node scripts/pilot-food-photos.mjs",
     "data:pixabay-illustrations": "node scripts/fetch-pixabay-illustrations.mjs"
   },
   "dependencies": {
